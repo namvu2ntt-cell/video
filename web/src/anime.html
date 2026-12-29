@@ -69,6 +69,7 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <label style="display:block;margin:10px 0">Tên nhân vật<input id=lopTen type=text maxlength=30 style="width:100%" placeholder="Ví dụ Huy"></label>
 <p id=lopTa></p><div class=hang><button type=button id=lopThem class=chinh>Áp dụng vào kịch bản</button><button type=button id=lopLui disabled>Hoàn tác</button></div>
 <p id=lopBao role=status></p></details>
+<p style="margin:8px 0;font-size:14px">Phụ đề tự nhấn từ khóa màu vàng. Để tự chọn, đặt dấu sao hai bên cụm từ, ví dụ <b>KỂ: Đây là *gel tẩy da chết*.</b></p>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><div id=tuve hidden></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
 <section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm để chèn vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
@@ -102,7 +103,7 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/may.js?v=sp01"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/may.js?v=key02"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -122,6 +123,7 @@ const dang=(k,p)=>{const chu=Math.round(p*(k==='ke'?250:215)/10)*10;return `Đ�
 
 ĐỊNH DẠNG (phần mềm đọc để tự vẽ hình nên phải đúng từng chữ, mỗi lệnh một dòng):
 TÊN: tên phim, dưới 8 chữ
+Trong lời kể và thoại, đặt một cụm từ quan trọng giữa hai dấu sao để nhấn vàng, ví dụ KỂ: Tôi vừa nhận được *thiệp cưới*.
 ${k==='ke'?'KIỂU: một người kể\nKHUNG: DÒNG CHỮ TRÊN | DÒNG CHỮ DƯỚI      (mỗi dòng dưới 6 chữ, đọc là tò mò)\n':''}VAI: Tên = kiểu nhân vật; Tên = kiểu nhân vật
 ${k==='ke'?'NGƯỜI KỂ: Tôi\n':''}CẢNH: tên nơi, buổi | ${k==='ke'?'Tên người có mặt':'Tên, Tên'}
 ${k==='ke'?`KỂ: câu kể | Tên (nét mặt, cử chỉ); Tên (nét mặt, cử chỉ)      (tối đa 3 người, thêm chữ "nói" nếu người đó đang nói)
