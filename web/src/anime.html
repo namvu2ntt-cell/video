@@ -71,6 +71,15 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <option value=classic>V1.5 · Bản cũ</option>
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
+<div id=motionInfo20 style="font-size:14px;margin:6px 0;color:#754412" aria-live=polite></div>
+<details id=examples20><summary style="cursor:pointer;font-weight:700">Cách thử chuyển động mới</summary>
+<p>Chọn Một người kể. Mỗi câu KỂ dùng một hành động, ghi tên nhân vật sau dấu | và để tay trống.</p>
+<pre style="white-space:pre-wrap;font:inherit;font-size:14px">TÊN: Buổi sáng của Tuấn
+VAI: Tuấn = bạn nam
+CẢNH: Phòng khách | Tuấn
+KỂ: Tuấn nhìn tờ giấy, rồi anh xé lấy một nửa. | Tuấn
+KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
+<p>Cũng có thể thử đánh răng, nhúng áo, xịt thơm phòng hoặc cọ giày. Hãy chọn đúng bối cảnh trong kịch bản.</p></details>
 </div>
 <details id=lopMau style="margin:12px 0;padding:12px;border:1px solid #dbcda9;border-radius:14px;background:#fffdf7">
 <summary style="cursor:pointer;font-weight:800">Tạo hình nhân vật · THPT Lốp Trưởng</summary>
@@ -185,6 +194,7 @@ CÁCH VIẾT
 - Gọi điện thì hai người ở hai nơi. Người ở đầu dây bên kia${che==='ke'?' đứng một mình trong hình, có cử chỉ gọi điện, phần mềm tự đưa về nhà họ':' phải có cử chỉ gọi điện'}.
 
 ${dang(che,+$('dai').value)}
+${che==='ke'&&style20()!=='classic'?'Nếu nội dung có cảnh đánh răng, nhúng áo, xé giấy, cọ giày, bật máy lạnh hoặc xịt thơm phòng, tách mỗi hành động thành một câu KỂ riêng. Ghi tên nhân vật sau dấu |, không thêm cử chỉ tay hay đạo cụ trong câu đó. Ví dụ KỂ: Tuấn đánh răng trước khi ra ngoài. | Tuấn':''}
 
 KỊCH BẢN MẪU, chỉ học định dạng, KHÔNG dùng lại chuyện hay câu nào:
 ${await layMau(che)}
@@ -208,9 +218,14 @@ function hint20(){
 $('style20').onchange=()=>{hint20();doclai()}
 let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
 const luu=()=>nho('amweb',JSON.stringify({style:style20(),kb:$('kb').value,y:$('ytuong').value,dai:$('dai').value,che,nhac:$('nhac').value,g:$('giongke').value}))
-function doclai(){luu();vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';return}
+function doclai(){luu();$('motionInfo20').textContent='';$('examples20').hidden=style20()==='classic';vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';return}
  let k;try{k=docKB(s,tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';return}dungKB(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2))));ENV_=[.5]}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này. Hãy gửi kịch bản cho Claude để sửa.';return}
  if(k.thieu.length)k.bao=k.bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
+ if(style20()!=='classic'){
+  const names={tooth:'đánh răng',wash:'nhúng áo',remote:'điều khiển',spray:'xịt phòng',shoe:'cọ giày',paper:'xé giấy'}
+  const acts=TL_.canh.flatMap(c=>Object.values(c.P).flatMap(p=>(p.props20||[]).map(a=>p.ten+' · '+names[a.key])))
+  $('motionInfo20').textContent=TL_.shots.length+' góc máy'+(acts.length?' • '+acts.slice(0,6).join(' / ')+(acts.length>6?' …':''):'')
+ }
  kbo=k;const chu=k.loi.reduce((a,l)=>a+l.loi.split(/\s+/).length,0);$('dem').textContent=`${k.doan?'Truyện viết thường, máy tự chọn cảnh · ':k.kieu==='ke'?'Một người kể · ':'Nhiều vai · '}${chu} chữ · ${k.canh.length} cảnh · khoảng ${ph(TL_.T)}`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:'')
  k.bao.slice(0,14).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent=b;const d=!k.doan&&b.match(/^Dòng (\d+)/);n.onclick=()=>{if(!d)return;const o=$('kb'),L=o.value.split('\n'),i=+d[1]-1,p=L.slice(0,i).join('\n').length+(i?1:0);o.focus();o.setSelectionRange(p,p+(L[i]||'').length)};li.append(n);$('bao').append(li)})
  $('suabao').hidden=!k.bao.length||!!k.doan;$('suabao').onclick=()=>chep(`Kịch bản bạn vừa viết có ${k.bao.length} chỗ phần mềm không vẽ được:\n${k.bao.map(b=>'- '+b).join('\n')}\n\nSửa đúng những chỗ đó, giữ nguyên phần còn lại.\nNƠI: ${canhDs(che)}.\nKIỂU NHÂN VẬT: ${vaiDs(che)}.\nNÉT MẶT: ${NETDS}.\nCỬ CHỈ: ${cuDs()}.\nTrả về toàn bộ kịch bản trong một khối mã.`,$('suabao'))
@@ -434,7 +449,7 @@ el('spApply').onclick=async()=>{
  btn.onclick=async()=>{
   if(busy)return;
   if(dangve||dangtuve)return noi('Chờ vẽ thử xong rồi gửi cả loạt.');
-  const rows=split(box.value),opt={che,nhac:$('nhac').value,giong_ke:$('giongke').value};
+  const rows=split(box.value),opt={che,style:style20(),nhac:$('nhac').value,giong_ke:$('giongke').value};
   if(!rows.length)return;
   const warnings=[];
   try{
@@ -447,7 +462,7 @@ el('spApply').onclick=async()=>{
    }
   }catch(e){hint.textContent=e.message;return}
   finally{docKB($('kb').value||'TÊN: Phim',tuy())}
-  if(!confirm('Gửi '+rows.length+' phim Anime riêng với cùng chế độ, giọng kể và nhạc đã chọn?'+(warnings.length?'\nCó thể dùng hình thay thế. Kiểm tra trước khi gửi.\n'+warnings.slice(0,5).join('\n'):'')))return;
+  if(!confirm('Gửi '+rows.length+' phim Anime riêng với cùng chế độ, phong cách, giọng kể và nhạc đã chọn?'+(warnings.length?'\nCó thể dùng hình thay thế. Kiểm tra trước khi gửi.\n'+warnings.slice(0,5).join('\n'):'')))return;
   busy=true;btn.disabled=true;box.readOnly=true;
   jobs=jobs.filter(x=>!x.done&&!x.error);
   let sent=0;
