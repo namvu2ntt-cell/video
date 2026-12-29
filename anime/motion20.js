@@ -392,14 +392,14 @@ const Acting212=(()=>{
   }else if(k==='nap'||k==='study'){
    d.hong=.425;d.botT=[-.12,.09,.31,0];d.botP=[.12,.09,.31,0];
    d.than=[.11+.33*sleep-.17*j,0,0];d.dau=[.14+.29*sleep-.24*j,.08*v,.12*sleep];
-   hands([.103+.049*Math.sin(5*u),.21+.009*Math.sin(18*u),.327],[-.19,.19,.29]);
+   hands([.103+.049*Math.sin(5*u),.373+.009*Math.sin(18*u),.327],[-.19,.36,.29]);
   }else if(k==='buds'){
    const lift=mem(f/.43)*(1-mem((f-.62)/.33));
    d.dau=[.045,0,.045*Math.sin(5*u)];
    hands([.32,.28+.48*lift,.13],[-.32,.28+.48*lift,.13]);
   }else if(k==='show'||k==='point'){
    d.dau=[.07,.18*weight,0];
-   hands([.28,.23+.12*weight,.31],[.072,.26+.07*weight,.34]);d.chi=k==='point'?-weight:0;
+   hands([.26,.22+.08*weight,.31],k==='point'?[.124,.32+.05*weight,.32]:[-.18,.18,.18]);d.chi=k==='point'?-weight:0;
   }else if(k==='turn'){
    d.than[1]=.21*side*weight;d.dau[1]=.53*side*mem(f/.18)*(1-mem((f-.68)/.3));
   }else if(k==='startle'){
@@ -421,7 +421,7 @@ const Acting212=(()=>{
   const {d,p}=n,a=s.act212,k=a.key,{u,f,jump,sleep}=beat(a,t);
   const bed=k==='bed',desk=k==='nap'||k==='study',sc=d.sc;
   const cam={x:d.vt[0],y:d.vt[1]+(d.J[0][1]+.86)*sc,z:d.vt[2]-3.6*sc,
-   hor:955+22*sleep,f:3560+165*mem(f)+185*jump};
+   hor:1030+12*sleep,f:3420+145*mem(f)+145*jump};
   const at=j=>pj(cam,raNgoai(d,j)),joint=i=>at(d.J[i]);
   const A=joint(8),B=joint(5),head=joint(2);
   const box=(x,y,w,h,r,color)=>{g.fillStyle=color;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
@@ -441,9 +441,9 @@ const Acting212=(()=>{
    g.shadowColor='transparent';box(-478,-298,956,594,96,'#f3f2ff46');g.restore();
    const N=KN.N,b=BUOI[S.b]||BUOI.dem;
    N.anh(N.tS,n.ao||aoCua(n.vai));
-   g.drawImage(N.ve(cam,d,n.mat(),{vien:4,khongBaLo:1,vai:VAI[n.vai]||VAI.nam,phong:S.P.tN,
+   g.drawImage(N.ve(cam,d,n.mat(),{vien:4,khongBaLo:1,vai:VAI[n.vai]||VAI.nam,phong:null,
      L:[-.3,-.52,-.8],MS:b.MS,MB:b.MB,RIM:b.RIM,RD:[.75,.5,.45],non:n.non}),0,0);
-   const y=1600+4*Math.sin(2*u);
+   const y=1660+4*Math.sin(2*u);
    box(-40,y,1160,480,60,grad(y,350,'#557bb9','#1e366b'));
    for(let i=0;i<7;i++)line(i*182,y+16,i*182-58,1930,14,'#23397066');
    box(-20,y-8,1120,63,28,'#93bce4');
@@ -458,14 +458,14 @@ const Acting212=(()=>{
   }else{
    veCanh(S,g,cam,[n],t,{mo:4,vien:4});
    if(desk){
-    const y=1515;
+    const y=1595;
     box(0,y,W,450,0,grad(y,350,'#dfad75','#a76443'));
     for(let i=1;i<5;i++)line(0,y+95*i,W,y+95*i,4,'#64383844');
     box(235,y+16,610,265,18,'#506691');box(248,y+16,584,248,14,'#fffaf0');
     line(540,y+20,540,y+258,4,'#cfc9b4');
     for(let i=0;i<7;i++)for(const x of [272,563])line(x,y+53+29*i,x+240,y+53+29*i,2,'#b6cad8');
     const tip=A[0]+28;
-    line(tip,y+66,A[0]-66,A[1]-69,18,'#1d4271');line(tip,y+66,tip-9,y+51,9,ink);
+    line(tip,y+66,A[0]-15,A[1]-36,18,'#1d4271');line(tip,y+66,tip-9,y+51,9,ink);
     line(290,y+66,tip,y+66,4,'#364d8a');
    }else if(k==='buds'){
     const lift=mem(f/.43),ear=side=>at(cong(d.J[2],nv(cv(d.HM),[side*.253,-.05,.075])));
@@ -480,7 +480,7 @@ const Acting212=(()=>{
     if(im){
      const size=Math.min(275/im.width,225/im.height),w=im.width*size,h=im.height*size;
      g.shadowBlur=10;g.shadowColor='#17223988';
-     g.drawImage(im,A[0]-w/2,A[1]-h+24,w,h);
+     g.drawImage(im,A[0]-w/2,A[1]-h+38,w,h);
     }
    }
   }
