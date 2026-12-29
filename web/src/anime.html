@@ -62,13 +62,28 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm để chèn vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
 <section data-b=3><h2>Xem thử rồi dựng phim</h2><p>Bấm nút dưới để máy vẽ mỗi góc quay một hình. Hình đứng yên, chưa có tiếng.</p>
+    <details id="sonProduct" style="background:#fffdf6;color:#261f19;border:1px solid #ded4c3;border-radius:15px;padding:16px;margin:16px 0">
+      <summary style="cursor:pointer;font-weight:800">Ảnh sản phẩm · Thay hình cận cảnh</summary>
+      <p>Dòng CẬN: tuýp gel tẩy tế bào chết tự dùng ảnh gel đã lưu. Chọn dòng CẬN để đổi ảnh. Nếu cảnh chưa có dòng CẬN, chọn thêm ảnh vào câu thoại đầu tiên.</p>
+      <select id="spLine" aria-label="Chọn cảnh" style="width:100%"></select>
+      <p><label><input id="spAll" type="checkbox" style="width:auto"> Thay mọi dòng CẬN cùng tên</label></p>
+      <label>Chọn ảnh từ máy <input id="spFile" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%"></label>
+      <p><label><input id="spWhite" type="checkbox" style="width:auto"> Xóa nền trắng sát viền (kiểm tra kỹ chai trắng)</label></p>
+      <div id="spShelf" style="display:flex;gap:8px;overflow:auto"></div>
+      <canvas id="spView" width="360" height="360" hidden style="width:210px;max-width:100%;margin:10px auto;border-radius:12px;background:#eee3cf"></canvas>
+      <label>Cỡ hình <select id="spScale"><option>60%</option><option>80%</option><option selected>100%</option><option>115%</option></select></label>
+      <p style="font-size:14px;color:#994021">Khi áp dụng ảnh mới, ảnh PNG sẽ được lưu công khai trên GitHub, kể cả trong lịch sử kho. Chỉ chọn ảnh được phép công khai.</p>
+      <div class="hang"><button type="button" id="spApply">Áp dụng ảnh</button>
+      <button type="button" id="spUndo">Hoàn tác</button></div>
+      <p id="spMsg" role="status" aria-live="polite"></p>
+    </details>
 <button class="toi rong to" id=vethu>Vẽ thử các cảnh</button><p id=thuloi role=status hidden style="margin:10px 0 0;font-weight:600"></p>
 <div id=anhs></div><div id=khungxem hidden></div>
 <div class=hai style="margin-top:12px"><label>Giọng kể<select id=giongke><option value="">Máy tự chọn</option></select></label><label>Nhạc nền<select id=nhac><option value="">Theo kịch bản</option><option value=tram_lang>Trầm lắng</option><option value=nhe_nhang>Nhẹ nhàng</option><option value=tuoi_sang>Tươi sáng</option><option value=tat>Không nhạc</option></select></label></div>
 <button class="chinh rong to" id=go disabled>Dựng phim</button><p style="margin:10px 0 0">Khung dọc cho TikTok, Facebook, YouTube Shorts.</p></section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt1"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src=/am/may.js></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt1"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/may.js?v=sp01"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -188,7 +203,7 @@ $('kho').ontoggle=()=>{if(!$('kho').open||$('khoc').children.length)return;const
 // ---- vẽ thử: mỗi góc quay một hình
 const nghi_=()=>new Promise(r=>setTimeout(r,30));let dangve=0
 $('vethu').onclick=async()=>{if(dangve||dangtuve)return noi(dangtuve?'Máy đang vẽ thêm đồ, chờ một chút':'Đang vẽ');if(!kbo)return noi('Chưa có kịch bản để xem');if(kbo.thieu.length){clearTimeout(hentv);$('vethu').disabled=true;$('vethu').textContent='Đang làm nốt '+kbo.thieu.length+' thứ còn thiếu';await tuVe(kbo.thieu);$('vethu').disabled=false;if(!kbo)return}if(YEU)return xemMayChu();dangve=1;nho('amdangve','1');const v=vong,D=$('anhs'),lo=$('thuloi');D.replaceChildren();lo.hidden=true;$('vethu').disabled=true
- try{await Promise.all([700,800,900].map(w=>document.fonts.load(w+' 60px T','Đậuởệ')));const S=TL_.shots.filter(s=>s.t1-s.t0>.7),n=document.createElement('canvas');n.width=432;n.height=768;let i=0;for(const s of S){if(v!==vong)break;$('vethu').textContent=`Đang vẽ ${++i}/${S.length}`;await nghi_();veKB(s.t0+(s.t1-s.t0)*.6);n.getContext('2d').drawImage(C,0,0,432,768);const b=document.createElement('button'),m=new Image();m.src=n.toDataURL('image/jpeg',.85);m.alt='Hình '+i;b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}}
+ try{await napSanPham(kbo);await Promise.all([700,800,900].map(w=>document.fonts.load(w+' 60px T','Đậuởệ')));const S=TL_.shots.filter(s=>s.t1-s.t0>.7),n=document.createElement('canvas');n.width=432;n.height=768;let i=0;for(const s of S){if(v!==vong)break;$('vethu').textContent=`Đang vẽ ${++i}/${S.length}`;await nghi_();veKB(s.t0+(s.t1-s.t0)*.6);n.getContext('2d').drawImage(C,0,0,432,768);const b=document.createElement('button'),m=new Image();m.src=n.toDataURL('image/jpeg',.85);m.alt='Hình '+i;b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}}
  catch(e){lo.hidden=false;lo.textContent='Máy này không vẽ thử được ('+String(e.message||e).slice(0,80)+'). Bạn vẫn bấm Dựng phim bình thường, máy chủ sẽ vẽ.'}
  dangve=0;nho('amdangve',null);$('vethu').disabled=false;$('vethu').textContent='Vẽ thử lại'}
 async function xemMayChu(){dangve=1;const kb0=$('kb').value,D=$('anhs'),lo=$('thuloi'),N=$('vethu'),t0=Date.now();let xong=0;D.replaceChildren();lo.hidden=false;lo.textContent='Máy chủ đang vẽ giúp, thường mất một đến hai phút. Máy của bạn không phải làm gì.';N.disabled=true;const dh=setInterval(()=>{N.textContent='Đang vẽ '+ph((Date.now()-t0)/1000)},1000)
@@ -209,6 +224,119 @@ async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListen
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
  N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
+;(()=>{
+const el=id=>document.getElementById(id), kb=el('kb'), list=el('spLine'),panel=el('sonProduct'),msg=el('spMsg'),cv=el('spView');
+const key='sonstudio-products-v1', rx=/^\s*CẬN\s*:\s*(.+?)\s*$/i;
+let chosen='', original=null, ready=null, undo=null, seq=0, shelf=[],busy=false;
+try{shelf=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>/^sp_[a-f0-9]{20}$/.test(x.id)).slice(0,20)}catch{}
+if(!shelf.some(x=>x.id===gelMacDinh))shelf.push({id:gelMacDinh,name:'Tuýp gel tẩy tế bào chết'});
+function targets(text){
+ let scene=0,place='',out=[],first=false,hasClose=false;
+ const rows=text.split('\n');
+ for(let i=0;i<rows.length;i++){
+   const row=rows[i].trim();
+   if(/^(KẾT|BÀI FACEBOOK|BÀI TIKTOK|BÀI YOUTUBE|CHỮ BÌA|NGUỒN)\s*:/i.test(row))break;
+   if(/^CẢNH\s*(?:\d+)?\s*:/i.test(row)){scene++;place=row.split(':').slice(1).join(':').split('|')[0].trim();first=true;hasClose=false;continue}
+   if(!scene)continue;
+   const m=rx.exec(row);
+   if(m){hasClose=true;out.push({i,name:m[1],text:'Cảnh '+scene+' · '+m[1].replace(/\s*\[sp_[\da-f]+_\d+\]$/,' ✓')});continue}
+   if(first&&/^[^:+\[\]]{1,55}:/.test(row)&&!/^(BẢNG|DANH SÁCH|THẺ|ĐẾM|DẤU|NGHĨ|CHỮ|HÌNH|VAI|NHẠC|SO SÁNH|BIỂU ĐỒ|MỐC)\s*:/i.test(row)){
+     first=false;if(!hasClose)out.push({i,name:'',text:'Cảnh '+scene+' · Thêm trước “'+row.slice(0,48)+'” · '+place});
+   }
+ }
+ return out;
+}
+function change(text,t,id,size,all){
+ const rows=text.split('\n'),clean=s=>s.replace(/\s*\[sp_[0-9a-f]{20}_\d+\]$/,'').trim();
+ for(const item of targets(text).reverse()){
+   if(item.i!==t.i&&!(all&&t.name&&clean(item.name)===clean(t.name)))continue;
+   const row='CẬN: '+(clean(item.name)||'Sản phẩm')+' ['+id+'_'+size+']';
+   rows.splice(item.i,item.name?1:0,row);
+ }
+ return rows.join('\n');
+}
+function refresh(){
+ const old=list.value;list.dataset.script=kb.value;list.replaceChildren();
+ for(const t of targets(kb.value))list.add(new Option(t.text,t.i));
+ if([...list.options].some(o=>o.value===old))list.value=old;
+ if(!list.length)list.add(new Option('Thêm CẢNH và một câu thoại vào kịch bản',''));
+ el('spAll').checked=false;
+}
+function gallery(){
+ const box=el('spShelf');box.replaceChildren();
+ for(const x of shelf){
+  const b=document.createElement('button'),i=new Image();
+  b.type='button';b.title=x.name;b.style.padding='4px';i.src='/kc/nen/'+x.id+'.png';i.alt=x.name;i.width=58;i.height=70;i.style.objectFit='contain';
+  b.append(i);b.onclick=async()=>{if(busy)return;const ticket=++seq;try{await i.decode();if(ticket!==seq)return;chosen=x.id;original=i;el('spFile').value='';el('spWhite').checked=false;redraw()}catch{msg.textContent='Ảnh cũ chưa tải được.'}};
+  box.append(b);
+ }
+}
+function trimWhite(d,w,h){
+ const todo=new Int32Array(w*h),seen=new Uint8Array(w*h);let a=0,b=0;
+ function push(p){if(seen[p])return;seen[p]=1;let j=p*4;if(d[j+3]<10||Math.min(d[j],d[j+1],d[j+2])>=242){d[j+3]=0;todo[b++]=p}}
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}
+ for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+ while(a<b){let p=todo[a++];if(p%w)push(p-1);if(p%w!==w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
+}
+function redraw(){
+ ready=null;cv.hidden=true;if(!original)return;
+ const c=document.createElement('canvas'),r=Math.min(1,900/Math.max(original.naturalWidth,original.naturalHeight));
+ const w=c.width=Math.max(1,Math.round(original.naturalWidth*r)),h=c.height=Math.max(1,Math.round(original.naturalHeight*r));
+ const ctx=c.getContext('2d');ctx.drawImage(original,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h),d=data.data;
+ if(el('spWhite').checked){trimWhite(d,w,h);ctx.putImageData(data,0,0)}
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let p=0;p<w*h;p++)if(d[4*p+3]>12){const x=p%w,y=Math.floor(p/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
+ if(x1<0){msg.textContent='Ảnh trống. Hãy tắt xóa nền trắng.';return}
+ const f=document.createElement('canvas');f.width=x1-x0+1;f.height=y1-y0+1;
+ f.getContext('2d').drawImage(c,-x0,-y0);ready=f;
+ const k=290*parseInt(el('spScale').value)/100/Math.max(f.width,f.height),g=cv.getContext('2d');
+ g.clearRect(0,0,360,360);g.drawImage(f,(360-f.width*k)/2,(360-f.height*k)/2,f.width*k,f.height*k);
+ cv.hidden=false;msg.textContent='Kiểm tra hình và chọn đúng câu trước khi áp dụng.';
+}
+el('spFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const ticket=++seq;chosen='';original=ready=null;cv.hidden=true;
+ if(file.size>20000000){msg.textContent='Chọn ảnh dưới 20 MB.';return}
+ const im=new Image(),url=URL.createObjectURL(file);im.src=url;
+ try{await im.decode();if(ticket===seq){original=im;redraw()}}catch{msg.textContent='Không đọc được ảnh.'}finally{URL.revokeObjectURL(url)}
+};
+el('spWhite').onchange=el('spScale').onchange=redraw;
+list.addEventListener('focus',()=>{if(!busy&&list.dataset.script!==kb.value)refresh()});
+panel.addEventListener('toggle',()=>{if(panel.open){refresh();gallery()}});
+kb.addEventListener('input',refresh);
+el('spUndo').onclick=async()=>{
+ if(!undo||kb.value!==undo.after){msg.textContent='Không có thay đổi gần nhất để hoàn tác an toàn.';return}
+ kb.value=undo.before;undo=null;refresh();doclai();msg.textContent='Đã phục hồi kịch bản. Ảnh đã lưu vẫn còn trong kho.';
+};
+el('spApply').onclick=async()=>{
+ if(busy)return;
+ const before=kb.value,t=targets(before).find(o=>String(o.i)===list.value);
+ if(!t||!ready){msg.textContent='Chọn ảnh, cảnh và đợi máy dựng tải xong. Nếu cần hãy nhấn Ctrl + F5.';return}
+ const size=parseInt(el('spScale').value),all=el('spAll').checked;
+ let id=chosen;
+ busy=true;const prev=el('go').disabled;el('go').disabled=true;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);
+ try{
+  if(!id||el('spWhite').checked){
+   if(!confirm('Lưu công khai ảnh sản phẩm này vào kho GitHub của anh?'))return;
+   msg.textContent='Đang lưu ảnh lên GitHub…';
+   const data=ready.toDataURL('image/png').split(',')[1];
+   const result=await api('/api/kc/sp',{data});id=result.id;
+   if(!/^sp_[0-9a-f]{20}$/.test(id))throw Error('Chưa nhận được mã ảnh.');
+   shelf=[{id,name:el('spFile').files[0]?.name||'Sản phẩm'},...shelf].slice(0,20);
+   try{localStorage.setItem(key,JSON.stringify(shelf))}catch{}
+   chosen=id;original=Object.assign(new Image(),{src:ready.toDataURL()});await original.decode();el('spWhite').checked=false;gallery();
+  }
+  if(before!==kb.value)throw Error('Kịch bản đã đổi. Hãy chọn lại cảnh.');
+  const after=change(before,t,id,size,all);
+  undo={before,after};kb.value=after;refresh();
+     doclai();
+   if(!kbo)throw Error('Kiểm tra lại kịch bản');
+   await napSanPham(kbo);
+   msg.textContent='Đã gắn ảnh. Bấm Vẽ thử các cảnh để kiểm tra.';
+ }catch(e){msg.textContent=e.message}finally{busy=false;el('go').disabled=prev;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=false)}
+};
+})();
 ;(async()=>{let s={},c=null;try{s=JSON.parse(nho('amweb')||'{}');c=JSON.parse(nho('amchuyen')||'null')}catch{}for(const[i,k]of[['ytuong','y'],['dai','dai'],['nhac','nhac'],['giongke','g']])if(s[k])$(i).value=s[k];if(!$('dai').value)$('dai').value=1;if(c){nho('amchuyen',null);s.kb=c.kb;s.che=c.che||'ke'}$('kb').value=s.kb||await layMau(s.che||'ke');datChe(s.che||'ke');dsphim();const j=nho('amjob');if(j)theo(j)})().catch(e=>noi(e.message))
 })()
 </script></html>
