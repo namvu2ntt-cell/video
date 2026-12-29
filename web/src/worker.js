@@ -539,6 +539,32 @@ export default {
         return new Response(r.body, { headers: { 'content-type': ct, 'cache-control': 'private, max-age=' + age } });
       }
       // kho nền của kiểu phim: xem đã có hình nào, tải hình lên, thêm nơi mới, xóa
+      
+      // SonStudio products v1
+      if (p === '/api/kc/sp' && req.method === 'POST') {
+        if (!(req.headers.get('content-type') || '').toLowerCase().startsWith('application/json')) return err('Cần dữ liệu JSON.',415);
+        const {data} = await req.json();
+        if (typeof data !== 'string' || data.length > 3200000 || !/^[A-Za-z0-9+/]+=*$/.test(data))
+          return err('Ảnh quá lớn hoặc không hợp lệ.');
+        const head = atob(data.slice(0,32));
+        if (head.length !== 24 || head.slice(0,8) !== '\x89PNG\r\n\x1a\n' || head.slice(12,16) !== 'IHDR')
+          return err('Cần ảnh PNG.');
+        const dv = new DataView(Uint8Array.from(head,x=>x.charCodeAt(0)).buffer);
+        if ([dv.getUint32(16),dv.getUint32(20)].some(n=>!n||n>1200)) return err('Ảnh quá lớn.');
+        const id='sp_'+crypto.randomUUID().replaceAll('-','').slice(0,20);
+        const res=await gh(env,'/contents/ke_chuyen/nen/'+id+'.png',{method:'PUT',body:JSON.stringify({
+          branch:'main',message:'SonStudio • Ảnh sản phẩm '+id,content:data
+        })});
+        if (!res.ok) return err('GitHub chưa lưu ảnh ('+res.status+'). Thử lại sau.',502);
+        return json({ok:true,id});
+      }
+      const spFile = p.match(/^\/kc\/nen\/(sp_[a-f0-9]{20}\.png)$/);
+      if (spFile && req.method==='GET') {
+        const r=await rawFile(env,'ke_chuyen/nen/'+spFile[1]);
+        if (!r.ok) return new Response('Thiếu ảnh sản phẩm',{status:404});
+        return new Response(r.body,{headers:{'Content-Type':'image/png','X-Content-Type-Options':'nosniff','Cache-Control':'private, max-age=86400'}});
+      }
+
       if (p === '/api/kc/nen' && req.method === 'GET') {
         const ds = await ghJson(env, '/contents/ke_chuyen/nen') || [];
         const r = await rawFile(env, 'ke_chuyen/nen/_them.json');

@@ -74,6 +74,22 @@ main>section:nth-of-type(1){grid-column:1;grid-row:3}main>section:nth-of-type(2)
     <canvas id="man" width="1080" height="1920" aria-label="Xem trước phim"></canvas>
     <input type="range" id="tua" min="0" max="1000" value="0" aria-label="Tua phim">
     <p class="hang" style="justify-content:center"><button class="vang" id="chay" onclick="chay()">▶ Xem trước</button><button id="huongXem" onclick="doiXem()">Xem khung ngang</button></p>
+    <details id="sonProduct" style="background:#fffdf6;color:#261f19;border:1px solid #ded4c3;border-radius:15px;padding:16px;margin:16px 0">
+      <summary style="cursor:pointer;font-weight:800">Ảnh sản phẩm · Thay hình cận cảnh</summary>
+      <p>Chọn dòng CẬN cần thay. Nếu cảnh chưa có dòng CẬN, chọn thêm ảnh vào câu thoại đầu tiên.</p>
+      <select id="spLine" aria-label="Chọn cảnh" style="width:100%"></select>
+      <p><label><input id="spAll" type="checkbox" style="width:auto"> Thay mọi dòng CẬN cùng tên</label></p>
+      <label>Chọn ảnh từ máy <input id="spFile" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%"></label>
+      <p><label><input id="spWhite" type="checkbox" style="width:auto"> Xóa nền trắng sát viền (kiểm tra kỹ chai trắng)</label></p>
+      <div id="spShelf" style="display:flex;gap:8px;overflow:auto"></div>
+      <canvas id="spView" width="360" height="360" hidden style="width:210px;max-width:100%;margin:10px auto;border-radius:12px;background:#eee3cf"></canvas>
+      <label>Cỡ hình <select id="spScale"><option>60%</option><option>80%</option><option selected>100%</option><option>115%</option></select></label>
+      <p style="font-size:14px;color:#994021">Khi áp dụng ảnh mới, ảnh PNG sẽ được lưu công khai trên GitHub, kể cả trong lịch sử kho. Chỉ chọn ảnh được phép công khai.</p>
+      <div class="hang"><button type="button" id="spApply">Áp dụng và xem thử</button>
+      <button type="button" id="spUndo">Hoàn tác</button></div>
+      <p id="spMsg" role="status" aria-live="polite"></p>
+    </details>
+
     <div id="choCanh"></div>
     <p class="mo" style="text-align:center">Bản xem trước chưa có tiếng. Nhịp phim thật sẽ theo giọng đọc.</p>
     <details id="khopHop" class="an" open><summary>Hình có khớp lời không?</summary><p class="mo">Mỗi câu đi cùng hình gì. Thấy chưa hợp thì thêm dòng <b>[Tên: hành động]</b> ngay trước câu đó.</p><div id="khop"></div><p class="hang"><button onclick="chepSoat(this)">Chép lệnh nhờ ChatGPT sửa kịch bản này</button></p><p class="mo">Gửi kèm cả kịch bản và những chỗ hình chưa khớp lời. Sửa xong dán đè vào ô kịch bản.</p></details>
@@ -234,13 +250,130 @@ $('mk').addEventListener('keydown', e => e.key === 'Enter' && vao());
 const nap = s => new Promise((ok, no) => { const x = document.createElement('script'); x.src = s; x.onload = ok; x.onerror = () => no(new Error('Không tải được máy diễn')); document.body.append(x); });
 async function mo() {
   try { await danhSach(); } catch (e) { return; }
-  $('app').classList.remove('an'); if (!window.HP) try { const f = new FontFace('T', 'url(/kc/chu.ttf)', { weight: '100 900' }); f.load().then(() => document.fonts.add(f)); await nap('/am/hinh_chung.js'); await nap('/am/may_ve.js'); } catch (e) { /* thiếu kho hình chung thì trang vẫn chạy như cũ */ } if (!window.KC) await nap('/kc/may_dien.js?v=phim4'); [MAU, MAU_YT, MAU_CHUYEN, MAU_PHIM, MAU_HAN] = await Promise.all(['/kc/mau.txt', '/kc/mau_yt.txt', '/kc/mau_chuyen.txt', '/kc/mau_phim.txt', '/kc/mau_phim_han.txt'].map(async u => { const r = await fetch(u); return r.ok ? r.text() : ''; }));
+  $('app').classList.remove('an'); if (!window.HP) try { const f = new FontFace('T', 'url(/kc/chu.ttf)', { weight: '100 900' }); f.load().then(() => document.fonts.add(f)); await nap('/am/hinh_chung.js'); await nap('/am/may_ve.js'); } catch (e) { /* thiếu kho hình chung thì trang vẫn chạy như cũ */ } if (!window.KC) await nap('/kc/may_dien.js?v=sonsp1'); [MAU, MAU_YT, MAU_CHUYEN, MAU_PHIM, MAU_HAN] = await Promise.all(['/kc/mau.txt', '/kc/mau_yt.txt', '/kc/mau_chuyen.txt', '/kc/mau_phim.txt', '/kc/mau_phim_han.txt'].map(async u => { const r = await fetch(u); return r.ok ? r.text() : ''; }));
   $('vol').value = L('vol') ?? 50; napChe();
   const t = KC.tuDien(); $('huong').innerHTML = '<p><b>CẢNH:</b> nơi, lúc | ai có mặt. Thêm <i>đêm, chiều, mưa</i>, hoặc <i>cắt thẳng</i> để chuyển nhanh.<br><b>KỂ:</b> lời người kể. Đặt từ đắt giữa hai dấu sao, ví dụ <i>tôi mở xem *vé về Tết*</i>, để phụ đề tô đỏ từ đó (số tiền, số tuổi, tên riêng tự được tô).<br><b>Tên (cảm xúc, hành động):</b> lời thoại. Thêm <i>chốt</i> vào ngoặc ở câu gây cười nhất để phim đứng hình, dí sát mặt.<br><b>[Tên: hành động]</b> diễn không lời.<br><b>CẬN:</b> quay cận một đồ vật. Món chưa có thì máy tự vẽ, hoặc AI vẽ kèm bằng phần <b>HÌNH tên món: &lt;svg…&gt;</b> ở cuối kịch bản.<br><b>CHỮ:</b> chữ lớn trên nền tối. <b>CHỮ (Mẹ):</b> có giọng mẹ đọc.<br><b>VAI:</b> Tên = kiểu người, giọng Tên giọng.</p><p><b>KHUNG GIẢI THÍCH</b> (mỗi dòng bắt đầu bằng dấu + sẽ hiện ra cùng câu KỂ ngay sau nó):<br><b>BẢNG:</b> tên | ghi chú: … rồi <b>+ mục (chú thích) = số</b>. Số âm màu đỏ, số dương màu xanh.<br><b>SO SÁNH:</b> tên | cột trái = cột phải, rồi <b>+ trái = phải</b>.<br><b>DANH SÁCH:</b> tên, rồi <b>+ ✓ việc nên làm</b>, <b>+ ✗ việc nên tránh</b>, hoặc không ghi dấu để máy đánh số.<br><b>BIỂU ĐỒ:</b> tên, rồi <b>+ mục = số</b>.<br><b>MỐC:</b> tên, rồi <b>+ Tháng 9 = việc</b>.<br><b>DẤU:</b> chữ đóng dấu đỏ lên khung.</p><p><b>CẢNH ẨN DỤ:</b><br><b>ĐÁ RƠI:</b> rồi <b>+ Tiền trọ</b>; thêm <b>HẤT ĐÁ</b> để nhân vật hất tung.<br><b>LỊCH:</b> 18 tuổi → 28 tuổi.<br><b>NGÃ RẼ:</b> đường một | đường hai, rồi <b>CHỌN:</b> đường hai.<br><b>BẬC THANG:</b> tên đích, rồi <b>+ Học tiếng</b>.</p><p><b>ĐI LẠI:</b> [Nam: đi bộ], [Nam: chạy], [Nam: kéo vali đi], [Nam: quét nhà], [Nam: nhảy lên].</p><p><b>MẢNG MIẾNG</b> (đặt trước câu đi kèm):<br><b>NGHĨ (Tên):</b> nhà lầu 4 tầng, hoặc vài chữ, hoặc đồ vật.<br><b>ĐẾM:</b> 3. &nbsp;<b>SỐ:</b> +1.000.000đ. &nbsp;<b>THẺ:</b> tiêu đề | dòng | dòng (thẻ cảnh báo).<br><b>Chia đôi màn hình:</b> CẢNH: ký túc xá, đêm + phòng khách | Nam, Mẹ.<br><b>KẾT:</b> câu chốt | câu chốt | câu hỏi?</p><p>Muốn hình nền chi tiết như bản cũ, thêm dòng <b>KIỂU: tranh</b> ở đầu kịch bản.</p><p><b>Nơi:</b> ' + t.canh.join(', ') + '.</p><p><b>Cảm xúc:</b> ' + t.cam.join(', ') + '.</p><p><b>Hành động:</b> ' + t.hanh.join(', ') + '.</p><p><b>Đồ vật:</b> ' + t.vat.join(', ') + '.</p>';
   try { const f = new FontFace('KC Chu', 'url(/kc/chu.ttf)', { weight: '100 900' }); await f.load(); document.fonts.add(f); await Promise.all([['500', '500 600'], ['700', '700'], ['800', '800 900']].map(async ([n, w]) => { const x = new FontFace('KC Than', `url(/kc/than-${n}.otf)`, { weight: w }); await x.load(); document.fonts.add(x); })); const y = new FontFace('KC Tay', 'url(/kc/tay.ttf)'); await y.load(); document.fonts.add(y); } catch (e) { /* dùng chữ của máy */ }
   if (CHE === 'phim') await xemNen(); doc(); const v = L('viec'); if (v) theo(v);
   $('loat').oninput = () => { clearTimeout(hen2); hen2 = setTimeout(xemLoat, 400); }; const lo = JSON.parse(L('loat') || '[]'); if (lo.length) { $('loatHop').open = true; veLoat(lo); theoLoat(); }
 }
+
+// SonStudio products v1
+;(()=>{
+const el=id=>document.getElementById(id), kb=el('kb'), list=el('spLine'),panel=el('sonProduct'),msg=el('spMsg'),cv=el('spView');
+const key='sonstudio-products-v1', rx=/^\s*CẬN\s*:\s*(.+?)\s*$/i;
+let chosen='', original=null, ready=null, undo=null, seq=0, shelf=[],busy=false;
+try{shelf=JSON.parse(localStorage.getItem(key)||'[]').filter(x=>/^sp_[a-f0-9]{20}$/.test(x.id)).slice(0,20)}catch{}
+function targets(text){
+ let scene=0,place='',out=[],first=false,hasClose=false;
+ const rows=text.split('\n');
+ for(let i=0;i<rows.length;i++){
+   const row=rows[i].trim();
+   if(/^(KẾT|BÀI FACEBOOK|BÀI TIKTOK|BÀI YOUTUBE|CHỮ BÌA|NGUỒN)\s*:/i.test(row))break;
+   if(/^CẢNH\s*:/i.test(row)){scene++;place=row.split(':').slice(1).join(':').split('|')[0].trim();first=true;hasClose=false;continue}
+   if(!scene)continue;
+   const m=rx.exec(row);
+   if(m){hasClose=true;out.push({i,name:m[1],text:'Cảnh '+scene+' · '+m[1].replace(/\s*\[sp_[\da-f]+_\d+\]$/,' ✓')});continue}
+   if(first&&/^[^:+\[\]]{1,55}:/.test(row)&&!/^(BẢNG|DANH SÁCH|THẺ|ĐẾM|DẤU|NGHĨ|CHỮ|HÌNH|VAI|NHẠC|SO SÁNH|BIỂU ĐỒ|MỐC)\s*:/i.test(row)){
+     first=false;if(!hasClose)out.push({i,name:'',text:'Cảnh '+scene+' · Thêm trước “'+row.slice(0,48)+'” · '+place});
+   }
+ }
+ return out;
+}
+function change(text,t,id,size,all){
+ const rows=text.split('\n'),clean=s=>s.replace(/\s*\[sp_[0-9a-f]{20}_\d+\]$/,'').trim();
+ for(const item of targets(text).reverse()){
+   if(item.i!==t.i&&!(all&&t.name&&clean(item.name)===clean(t.name)))continue;
+   const row='CẬN: '+(clean(item.name)||'Sản phẩm')+' ['+id+'_'+size+']';
+   rows.splice(item.i,item.name?1:0,row);
+ }
+ return rows.join('\n');
+}
+function refresh(){
+ const old=list.value;list.dataset.script=kb.value;list.replaceChildren();
+ for(const t of targets(kb.value))list.add(new Option(t.text,t.i));
+ if([...list.options].some(o=>o.value===old))list.value=old;
+ if(!list.length)list.add(new Option('Thêm CẢNH và một câu thoại vào kịch bản',''));
+ el('spAll').checked=false;
+}
+function gallery(){
+ const box=el('spShelf');box.replaceChildren();
+ for(const x of shelf){
+  const b=document.createElement('button'),i=new Image();
+  b.type='button';b.title=x.name;b.style.padding='4px';i.src='/kc/nen/'+x.id+'.png';i.alt=x.name;i.width=58;i.height=70;i.style.objectFit='contain';
+  b.append(i);b.onclick=async()=>{if(busy)return;const ticket=++seq;try{await i.decode();if(ticket!==seq)return;chosen=x.id;original=i;el('spFile').value='';el('spWhite').checked=false;redraw()}catch{msg.textContent='Ảnh cũ chưa tải được.'}};
+  box.append(b);
+ }
+}
+function trimWhite(d,w,h){
+ const todo=new Int32Array(w*h),seen=new Uint8Array(w*h);let a=0,b=0;
+ function push(p){if(seen[p])return;seen[p]=1;let j=p*4;if(d[j+3]<10||Math.min(d[j],d[j+1],d[j+2])>=242){d[j+3]=0;todo[b++]=p}}
+ for(let x=0;x<w;x++){push(x);push((h-1)*w+x)}
+ for(let y=0;y<h;y++){push(y*w);push(y*w+w-1)}
+ while(a<b){let p=todo[a++];if(p%w)push(p-1);if(p%w!==w-1)push(p+1);if(p>=w)push(p-w);if(p<w*(h-1))push(p+w)}
+}
+function redraw(){
+ ready=null;cv.hidden=true;if(!original)return;
+ const c=document.createElement('canvas'),r=Math.min(1,900/Math.max(original.naturalWidth,original.naturalHeight));
+ const w=c.width=Math.max(1,Math.round(original.naturalWidth*r)),h=c.height=Math.max(1,Math.round(original.naturalHeight*r));
+ const ctx=c.getContext('2d');ctx.drawImage(original,0,0,w,h);
+ const data=ctx.getImageData(0,0,w,h),d=data.data;
+ if(el('spWhite').checked){trimWhite(d,w,h);ctx.putImageData(data,0,0)}
+ let x0=w,y0=h,x1=-1,y1=-1;
+ for(let p=0;p<w*h;p++)if(d[4*p+3]>12){const x=p%w,y=Math.floor(p/w);x0=Math.min(x,x0);x1=Math.max(x,x1);y0=Math.min(y,y0);y1=Math.max(y,y1)}
+ if(x1<0){msg.textContent='Ảnh trống. Hãy tắt xóa nền trắng.';return}
+ const f=document.createElement('canvas');f.width=x1-x0+1;f.height=y1-y0+1;
+ f.getContext('2d').drawImage(c,-x0,-y0);ready=f;
+ const k=290*parseInt(el('spScale').value)/100/Math.max(f.width,f.height),g=cv.getContext('2d');
+ g.clearRect(0,0,360,360);g.drawImage(f,(360-f.width*k)/2,(360-f.height*k)/2,f.width*k,f.height*k);
+ cv.hidden=false;msg.textContent='Kiểm tra hình và chọn đúng câu trước khi áp dụng.';
+}
+el('spFile').onchange=async e=>{
+ const file=e.target.files[0];if(!file)return;
+ const ticket=++seq;chosen='';original=ready=null;cv.hidden=true;
+ if(file.size>20000000){msg.textContent='Chọn ảnh dưới 20 MB.';return}
+ const im=new Image(),url=URL.createObjectURL(file);im.src=url;
+ try{await im.decode();if(ticket===seq){original=im;redraw()}}catch{msg.textContent='Không đọc được ảnh.'}finally{URL.revokeObjectURL(url)}
+};
+el('spWhite').onchange=el('spScale').onchange=redraw;
+list.addEventListener('focus',()=>{if(!busy&&list.dataset.script!==kb.value)refresh()});
+panel.addEventListener('toggle',()=>{if(panel.open){refresh();gallery()}});
+kb.addEventListener('input',refresh);
+el('spUndo').onclick=async()=>{
+ if(!undo||kb.value!==undo.after){msg.textContent='Không có thay đổi gần nhất để hoàn tác an toàn.';return}
+ dung();kb.value=undo.before;undo=null;refresh();await doc();msg.textContent='Đã phục hồi kịch bản. Ảnh đã lưu vẫn còn trong kho.';
+};
+el('spApply').onclick=async()=>{
+ if(busy)return;
+ const before=kb.value,t=targets(before).find(o=>String(o.i)===list.value);
+ if(!t||!ready||!window.KC||!KC.sonProducts){msg.textContent='Chọn ảnh, cảnh và đợi máy dựng tải xong. Nếu cần hãy nhấn Ctrl + F5.';return}
+ const size=parseInt(el('spScale').value),all=el('spAll').checked;
+ let id=chosen;
+ busy=true;const prev=el('tao').disabled;el('tao').disabled=true;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);
+ try{
+  if(!id||el('spWhite').checked){
+   if(!confirm('Lưu công khai ảnh sản phẩm này vào kho GitHub của anh?'))return;
+   msg.textContent='Đang lưu ảnh lên GitHub…';
+   const data=ready.toDataURL('image/png').split(',')[1];
+   const result=await api('/api/kc/sp',{data});id=result.id;
+   if(!/^sp_[0-9a-f]{20}$/.test(id))throw Error('Chưa nhận được mã ảnh.');
+   shelf=[{id,name:el('spFile').files[0]?.name||'Sản phẩm'},...shelf].slice(0,20);
+   try{localStorage.setItem(key,JSON.stringify(shelf))}catch{}
+   chosen=id;original=Object.assign(new Image(),{src:ready.toDataURL()});await original.decode();el('spWhite').checked=false;gallery();
+  }
+  if(before!==kb.value)throw Error('Kịch bản đã đổi. Hãy chọn lại cảnh.');
+  const after=change(before,t,id,size,all);
+  undo={before,after};dung();kb.value=after;refresh();
+  msg.textContent='Đang nạp ảnh vào cảnh…';await doc();
+  const shots=phim?.shots?.filter(s=>s.vat===id+'_'+size&&s.co==='vat')||[];
+  if(!shots.length||!KC.VE_VAT[id+'_'+size])throw Error('Chưa thấy ảnh trong bản xem. Kiểm tra CẬN nằm ngay trước câu thoại rồi tải lại trang.');
+  const index=after.split('\n').slice(0,t.i).filter(l=>l.includes('['+id+'_'+size+']')).length;
+  const s=shots[index]||shots[0];gio=s.t0+Math.min(.55,(s.t1-s.t0)*.6);ve();
+  msg.textContent='Đã gắn ảnh. Xem lại khung phía trên rồi bấm Dựng phim.';
+ }catch(e){msg.textContent=e.message}finally{busy=false;el('tao').disabled=prev;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=false)}
+};
+})();
+
 async function doc() {
   LM('kb', $('kb').value); const kb = KC.parse($('kb').value); if (!kb.canh.length) { if (window.MV) MV.hien(null); $('tt').textContent = 'Chưa có cảnh nào.'; $('bao').innerHTML = ''; phim = null; return; }
   KC.dat({ kenh: $('kenh').value, ghichu: $('ghichu').value, che: CHE }); const tl = KC.build(kb), n = KC.loiCua(kb).length; $('tt').innerHTML = `<b>${thoat(kb.ten)}</b>: ${kb.canh.length} cảnh, ${n} câu đọc, khoảng ${Math.round(tl.T)} giây.`;
@@ -249,7 +382,7 @@ async function doc() {
   $('bao').innerHTML = [...new Set(b)].slice(0, 6).map(x => `<div class="bao">${thoat(x)}</div>`).join('');
   $('vai').innerHTML = ['Người kể', ...Object.keys(kb.vai)].map((t, i) => { const g = i ? kb.vai[t].giong : kb.ke; return `<div class="vai"><span>${thoat(t)}</span><select data-t="${i ? thoat(t) : ''}" aria-label="Giọng ${thoat(t)}">${GIONG.map(x => `<option${x === g ? ' selected' : ''}>${x}</option>`).join('')}</select></div>`; }).join('');
   $('hinhAI').innerHTML = kb.hinh.length ? '<span class="mo" style="width:100%">Hình AI vẽ kèm (xấu thì bảo AI vẽ lại đơn giản hơn):</span>' + kb.hinh.map((h, i) => `<figure style="margin:0;text-align:center"><canvas width="240" height="240" data-h="${i}" style="width:110px;border:2px solid var(--ink);border-radius:10px"></canvas><figcaption class="mo">${thoat(h.ten)}</figcaption></figure>`).join('') : ''; document.querySelectorAll('#hinhAI canvas').forEach(c => KC.veHinh(c.getContext('2d'), kb.hinh[+c.dataset.h].id, 240));
-  try { await KC.load([tl], '/kc/nen/'); } catch (e) { $('bao').innerHTML += '<div class="loi">Không tải được hình nền, thử mở lại trang.</div>'; return; }
+  try { await KC.load([tl], '/kc/nen/'); } catch (e) { phim=null; $('bao').innerHTML += '<div class="loi">'+thoat(e.message||'Không tải được ảnh, thử mở lại trang.')+'</div>'; return; }
   phim = tl; veKhop(tl); gio = Math.min(gio, tl.T - .1); ve(); moBia(tl, '', $('kb').value); window.capCanh && capCanh();
 }
 // ---- sửa từng cảnh: tìm giờ của cảnh theo câu đầu tiên trong cảnh đó

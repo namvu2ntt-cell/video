@@ -390,7 +390,7 @@ function parse(src) {
       const k = { 'bang': 'bang', 'hoa don': 'hoadon', 'so sanh': 'sosanh', 'danh sach': 'ds', 'bieu do': 'cot', 'moc': 'moc' }[bo(m[1])], p = m[2].split('|').map(x => x.trim()).filter(Boolean); khung = { kieu: k, ten: '', ghichu: '', d: [], dau: [], moc: [] };
       p.forEach((x, q) => { const gc = x.match(/^ghi chú\s*:?\s*(.+)$/i); if (gc) khung.ghichu = gc[1]; else if (q === 0 && !/=/.test(x)) khung.ten = x; else khung.d.push(hangK(x)); }); can(); cho.khMoi = khung; cho.hang = khung.d.map((_, q) => q); continue; }
     if ((m = l.match(/^CHỮ\s*(?:\(([^)]*)\))?\s*:\s*(.+)$/i))) { const ai = m[1] && m[1].trim(); const d = mods(''); if (ai && !kb.vai[ai]) vai(ai); day({ loai: 'chu', chu: m[2], loi: ai ? m[2] : '', doc: ai || null, d }); noiTiep = null; continue; }
-    if ((m = l.match(/^CẬN\s*:\s*(.+)$/i))) { cho.vat = tv(m[1]); if (!cho.vat) { delete cho.vat; canCo('do', m[1]); kb.bao.push(`Chưa có hình đồ vật "${m[1].trim()}", phim bỏ qua cảnh cận này. Nhờ AI viết thêm phần HÌNH cho món đó là có.`); } continue; }
+    if ((m = l.match(/^CẬN\s*:\s*(.+)$/i))) { const sonKey=m[1].trim().match(/\[(sp_[0-9a-f]{20}_(?:60|80|100|115))\]$/); cho.vat = sonKey ? sonKey[1] : tv(m[1]); if (!cho.vat) { delete cho.vat; canCo('do', m[1]); kb.bao.push(`Chưa có hình đồ vật "${m[1].trim()}", phim bỏ qua cảnh cận này. Nhờ AI viết thêm phần HÌNH cho món đó là có.`); } continue; }
     const nhan = (o) => { for (const k of ['the', 'so', 'dem', 'nghi', 'roi']) if (cho[k]) o[k] = cho[k]; if (o.nghi && !o.nghi.ai) o.nghi.ai = o.ai || sc && sc.co[0];
       const giuK = cho.hang || cho.dau || cho.hat || cho.chon; if (cho.vat || o.the || cho.length && !cho.khMoi && !giuK) khung = cho.khMoi || null; if (o.loai === 'noi') { if (!giuK) khung = null; } if (khung) { o.khung = khung; o.hang = cho.hang || []; o.dau = cho.dau || null; o.hat = cho.hat; o.chon = cho.chon; } if (cho.vat) { o.d.co = 'vat'; o.d.vat = cho.vat; } day(o); noiTiep = o; };
     if ((m = l.match(DAU))) { let d = mods(''), mm = m[2] || ''; mm.split(',').forEach(p => { const q = p.split(':'); if (q.length > 1 && kb.vai[q[0].trim()]) cho.push(mods(q[1], q[0].trim())); else { const x = mods(p); for (const k in x) if (x[k]) d[k] = x[k]; } }); if (m[3]) nhan({ loai: 'ke', loi: m[3], d }); continue; }
@@ -837,7 +837,34 @@ const VE_NEN = {
 
 /* ================= NẠP NỀN ================= */
 const KHO = {};
+
+// SonStudio products v1
+const sonProductKey=/^(sp_[0-9a-f]{20})_(60|80|100|115)$/;
+const sonProductCache=new Map();
+async function sonLoadPhotos(tl,base){
+  const ids=new Set(tl.shots.map(s=>s.vat).filter(v=>sonProductKey.test(v)));
+  await Promise.all([...ids].map(async key=>{
+    const [,id,size]=sonProductKey.exec(key);
+    if(!sonProductCache.has(id)){
+      const im=new Image();
+      im.src=(base||'nen/')+id+'.png';
+      sonProductCache.set(id,im.decode().then(()=>im).catch(()=>{
+        sonProductCache.delete(id);
+        throw Error('Không tải được ảnh sản phẩm '+id+'. Kiểm tra tệp hoặc thử lại.');
+      }));
+    }
+    const im=await sonProductCache.get(id);
+    VE_VAT[key]=()=>{
+      const r=Math.min(620/im.naturalWidth,620/im.naturalHeight)*Number(size)/100;
+      const w=r*im.naturalWidth,h=r*im.naturalHeight;
+      g.save(); g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+      g.drawImage(im,-w/2,-h/2,w,h);g.restore();
+    };
+  }));
+}
+
 async function load(ids, base) {
+  if(ids[0]?.kb) await sonLoadPhotos(ids[0],base);
   const x = ids[0]; if (x && x.kb) { const tl = x; if (tl.kb.kieu === 'phim') return napP(tl, base); if (tl.kb.kieu !== 'tranh') { tl.canh.forEach(c => { napQ(c.nen, c.gio); if (c.doi) napQ(c.doi, c.gio); }); return; } ids = tl.canh.map(c => c.nen); }
   await Promise.all([...new Set(ids)].map(async id => { if (KHO[id]) return; const N = NEN[id], c = document.createElement('canvas'); c.width = WW; c.height = WH; const cg = c.getContext('2d');
     if (N.ve) { const og = g; g = cg; boil = 0; sd = 0; HALO = 0; VE_NEN[id](); g = og; const q = cg.createRadialGradient(WW / 2, WH * .45, 300, WW / 2, WH * .5, 1500); q.addColorStop(0, 'rgba(255,240,210,.05)'); q.addColorStop(1, 'rgba(30,15,40,.34)'); cg.fillStyle = q; cg.fillRect(0, 0, WW, WH); }
@@ -1686,5 +1713,5 @@ function baiDang(kb, kenh, chuong) { // chuong: [{t, so, ten}] lấy từ video 
 const tuDien = () => ({ canh: Object.values(NEN).filter(n => CP || !n.moi).map(n => n.ten), cam: CAM.map(c => c[0].split('|')[0]), hanh: HANH.map(c => c[0].split('|')[0]), vat: VAT.map(c => c[0].split('|')[0]) });
 // nơi do anh tự thêm trên trang web: [{ id, ten, k, amb }]
 function themNen(ds) { (ds || []).forEach(n => { if (!n || !/^[a-z0-9_]+$/.test(n.id || '') || !n.ten || NEN[n.id] && !NEN[n.id].tu) return; NEN[n.id] = { moi: 1, tu: 1, gan: 'pho_viet', ten: n.ten, k: [n.ten, ...String(n.k || '').split(/[,|]/)].map(x => x.trim().toLowerCase()).filter(Boolean).join('|'), fx: 1210, gy: 1250, s: 1.5, amb: ['que', 'pho', 'phong', 'xuong', 'bep', 'dem'].includes(n.amb) ? n.amb : 'phong', tam: [{ que: 'canh', pho: 'pho', dem: 'canh' }[n.amb] || 'phong', { troi: n.amb === 'dem' ? 'dem' : 'ngay', lop: ['nui', 'cay'] }] }; }); }
-window.KC = { khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /Bùi Văn Bắc/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
+window.KC = { sonProducts:true, khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /Bùi Văn Bắc/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
 })();
