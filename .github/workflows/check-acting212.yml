@@ -19,7 +19,7 @@ jobs:
           python -m pip install playwright pillow
       - name: Render test frames in Chrome
         run: |
-          python - <<'PY'
+          LIBGL_ALWAYS_SOFTWARE=1 python -u - <<'PY'
           from playwright.sync_api import sync_playwright
           from pathlib import Path
           from PIL import Image
@@ -40,7 +40,7 @@ jobs:
           CẬN: Tai nghe [sp_8920d1e24fe645199c1e_115]
           KỂ: Đây là tai nghe có dây."""
           with sync_playwright() as pw:
-            b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader','--allow-file-access-from-files','--use-angle=swiftshader'])
+            b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader','--allow-file-access-from-files','--use-angle=gl-egl','--disable-accelerated-2d-canvas','--ignore-gpu-blocklist'])
             p=b.new_page()
             p.on('pageerror',lambda e:print(e))
             p.goto(page.as_uri())
@@ -52,6 +52,7 @@ jobs:
             results=[]
             for k,a,end in shots:
               if k in [i for i,x in results]:continue
+              print(k,flush=True)
               data=p.evaluate("t=>veKB(t).toDataURL('image/jpeg',.9).split(',')[1]",(a+end)*.5)
               im=Image.open(io.BytesIO(base64.b64decode(data)))
               assert im.size==(1080,1920)
@@ -59,6 +60,8 @@ jobs:
             board=Image.new('RGB',(648,384*((len(results)+2)//3)))
             for i,(k,im) in enumerate(results):board.paste(im,(216*(i%3),384*(i//3)))
             board.save('frames.jpg',quality=90)
+            data=base64.b64encode(Path('frames.jpg').read_bytes()).decode()
+            for i in range(0,len(data),3000):print('QA_FRAME '+data[i:i+3000])
             b.close()
           PY
       - uses: actions/upload-artifact@v4
