@@ -64,10 +64,10 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div style="background:#fffaf0;border:1px solid #dbcda9;border-radius:14px;padding:12px 16px;margin:12px 0">
 <label for=style20>Phong cách video · Chibi 3D</label>
 <select id=style20 style="width:100%;margin:6px 0">
-<option value=auto>V2.0 · Tự chọn theo từng câu</option>
-<option value=story>V2.0 · Kể chuyện tự nhiên</option>
-<option value=comedy>V2.0 · Hài Gen Z</option>
-<option value=fast>V2.0 · TikTok nhanh</option>
+<option value=auto>V2.1 · Tự chọn theo từng câu</option>
+<option value=story>V2.1 · Kể chuyện tự nhiên</option>
+<option value=comedy>V2.1 · Hài Gen Z</option>
+<option value=fast>V2.1 · TikTok nhanh</option>
 <option value=classic>V1.5 · Bản cũ</option>
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
@@ -115,15 +115,17 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 <button class="chinh rong to" id=go disabled>Dựng phim</button><p style="margin:10px 0 0">Khung dọc cho TikTok, Facebook, YouTube Shorts.</p>
 <details id=amMany style="margin-top:18px;border-top:1px solid #ded4c3;padding-top:16px;overflow-wrap:anywhere">
 <summary style="cursor:pointer;font-weight:800">Tạo nhiều video một lần</summary>
-<p>Mỗi bài bắt đầu bằng một dòng <b>TÊN:</b> và được dựng thành một phim riêng. Cả loạt dùng chế độ, giọng kể và nhạc nền đang chọn. Muốn dùng ảnh riêng, dán cả dòng CẬN có mã ảnh từ bước 2.</p>
+<p>Mỗi bài bắt đầu bằng một dòng <b>TÊN:</b> và được dựng thành một phim riêng. Cả loạt dùng chế độ, giọng kể và nhạc nền đang chọn. Để dùng chung ảnh, chọn ảnh ở bước 2 rồi bấm nút gắn ảnh bên dưới. Mỗi bài cần một dòng CẬN cùng tên, ví dụ CẬN: Tai nghe. Các dòng đã có mã ảnh sẽ được giữ nguyên.</p>
 <textarea id=amBatch aria-label="Dán nhiều kịch bản Anime" rows=9 style="width:100%;height:240px" placeholder="TÊN: Phim thứ nhất&#10;CẢNH: lớp học | Nam&#10;Nam: Chào cả lớp!&#10;&#10;TÊN: Phim thứ hai&#10;CẢNH: sân trường | Linh&#10;Linh: Tan học rồi!"></textarea>
+<button type="button" id="spBatch">Gắn ảnh bước 2 cho cả loạt</button>
+<p role=status id=spBatchMsg></p>
 <p role=status id=amCount></p>
 <button class="chinh rong" type=button id=amSend>Tạo tất cả</button>
 <div id=amList></div></details>
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=20"></script><script src="/am/may.js?v=20"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=21"></script><script src="/am/may.js?v=21"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -213,7 +215,7 @@ for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Than
 // ---- kịch bản
 const style20=()=>$('style20').value||'auto'
 function hint20(){
- $('hint20').textContent=({auto:'Tự chọn nhịp kể, hài hoặc nhanh theo lời thoại.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
+ $('hint20').textContent=({auto:'Tự chọn nhịp theo thoại, đổi phản ứng theo tình huống. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
 }
 $('style20').onchange=()=>{hint20();doclai()}
 let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
@@ -223,8 +225,9 @@ function doclai(){luu();$('motionInfo20').textContent='';$('examples20').hidden=
  if(k.thieu.length)k.bao=k.bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
  if(style20()!=='classic'){
   const names={tooth:'đánh răng',wash:'nhúng áo',remote:'điều khiển',spray:'xịt phòng',shoe:'cọ giày',paper:'xé giấy'}
+  const inserts=(TL_.inserts21||[]).map(a=>a.kind==='glass'?'bóng vỡ kính xe':'hết pin')
   const acts=TL_.canh.flatMap(c=>Object.values(c.P).flatMap(p=>(p.props20||[]).map(a=>p.ten+' · '+names[a.key])))
-  $('motionInfo20').textContent=TL_.shots.length+' góc máy'+(acts.length?' • '+acts.slice(0,6).join(' / ')+(acts.length>6?' …':''):'')
+  $('motionInfo20').textContent=TL_.shots.length+' góc máy'+(inserts.length?' • Minh họa '+inserts.join(', '):'')+(acts.length?' • '+acts.slice(0,6).join(' / ')+(acts.length>6?' …':''):'')
  }
  kbo=k;const chu=k.loi.reduce((a,l)=>a+l.loi.split(/\s+/).length,0);$('dem').textContent=`${k.doan?'Truyện viết thường, máy tự chọn cảnh · ':k.kieu==='ke'?'Một người kể · ':'Nhiều vai · '}${chu} chữ · ${k.canh.length} cảnh · khoảng ${ph(TL_.T)}`+(k.bao.length?` · ${k.bao.length} chỗ cần xem lại`:'')
  k.bao.slice(0,14).forEach(b=>{const li=document.createElement('li'),n=document.createElement('button');n.textContent=b;const d=!k.doan&&b.match(/^Dòng (\d+)/);n.onclick=()=>{if(!d)return;const o=$('kb'),L=o.value.split('\n'),i=+d[1]-1,p=L.slice(0,i).join('\n').length+(i?1:0);o.focus();o.setSelectionRange(p,p+(L[i]||'').length)};li.append(n);$('bao').append(li)})
@@ -373,13 +376,25 @@ el('spUndo').onclick=async()=>{
  if(!undo||kb.value!==undo.after){msg.textContent='Không có thay đổi gần nhất để hoàn tác an toàn.';return}
  kb.value=undo.before;undo=null;refresh();doclai();msg.textContent='Đã phục hồi kịch bản. Ảnh đã lưu vẫn còn trong kho.';
 };
-el('spApply').onclick=async()=>{
+el('spApply').onclick=()=>applyImage(false);
+el('spBatch').onclick=()=>applyImage(true);
+async function applyImage(batch){
+ const dest=batch?el('amBatch'):kb,msg=el(batch?'spBatchMsg':'spMsg');
+ const before=dest.value;
+ const open=before.split('\n').map(row=>rx.exec(row)?.[1]?.trim()).filter(name=>name&&!/\[sp_[0-9a-f]{20}_\d+\]$/.test(name));
+ if(batch){
+  if(dest.readOnly)return;
+  if(!open.length){msg.textContent='Không có dòng CẬN nào còn thiếu mã ảnh.';return}
+  if(new Set(open).size!==1){msg.textContent='Có nhiều sản phẩm. Hãy gắn từng ảnh ở bước 2.';return}
+  if(!ready){msg.textContent='Chọn ảnh ở bước 2 trước.';panel.open=true;panel.scrollIntoView();return}
+  if(!confirm('Gắn ảnh đã chọn cho '+open.length+' dòng CẬN · '+open[0]+'?'))return;
+ }
  if(busy)return;
- const before=kb.value,t=targets(before).find(o=>String(o.i)===list.value);
- if(!t||!ready){msg.textContent='Chọn ảnh, cảnh và đợi máy dựng tải xong. Nếu cần hãy nhấn Ctrl + F5.';return}
+ const t=targets(before).find(o=>String(o.i)===list.value);
+ if((!batch&&!t)||!ready){msg.textContent='Chọn ảnh, cảnh và đợi máy dựng tải xong. Nếu cần hãy nhấn Ctrl + F5.';return}
  const size=parseInt(el('spScale').value),all=el('spAll').checked;
  let id=chosen;
- busy=true;const prev=el('go').disabled;el('go').disabled=true;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);
+ busy=true;el('spBatch').disabled=true;const prev=el('go').disabled;el('go').disabled=true;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=true);
  try{
   if(!id||el('spWhite').checked){
    if(!confirm('Lưu công khai ảnh sản phẩm này vào kho GitHub của anh?'))return;
@@ -391,14 +406,19 @@ el('spApply').onclick=async()=>{
    try{localStorage.setItem(key,JSON.stringify(shelf))}catch{}
    chosen=id;original=Object.assign(new Image(),{src:ready.toDataURL()});await original.decode();el('spWhite').checked=false;gallery();
   }
-  if(before!==kb.value)throw Error('Kịch bản đã đổi. Hãy chọn lại cảnh.');
+  if(before!==dest.value)throw Error('Kịch bản đã đổi. Hãy chọn lại cảnh.');
+  if(batch){
+   dest.value=before.split('\n').map(row=>rx.exec(row)?.[1]?.trim()===open[0]?row.trimEnd()+' ['+id+'_'+size+']':row).join('\n');
+   dest.dispatchEvent(new Event('input'));
+   msg.textContent='Đã gắn ảnh cho '+open.length+' dòng CẬN · '+open[0];return;
+  }
   const after=change(before,t,id,size,all);
   undo={before,after};kb.value=after;refresh();
      doclai();
    if(!kbo)throw Error('Kiểm tra lại kịch bản');
    await napSanPham(kbo);
    msg.textContent='Đã gắn ảnh. Bấm Vẽ thử các cảnh để kiểm tra.';
- }catch(e){msg.textContent=e.message}finally{busy=false;el('go').disabled=prev;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=false)}
+ }catch(e){msg.textContent=e.message}finally{busy=false;el('spBatch').disabled=false;el('go').disabled=prev;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=false)}
 };
 })();
 ;(()=>{
@@ -448,6 +468,7 @@ el('spApply').onclick=async()=>{
  }
  btn.onclick=async()=>{
   if(busy)return;
+  if($('spBatch').disabled)return noi('Đợi gắn ảnh xong rồi gửi cả loạt.');
   if(dangve||dangtuve)return noi('Chờ vẽ thử xong rồi gửi cả loạt.');
   const rows=split(box.value),opt={che,style:style20(),nhac:$('nhac').value,giong_ke:$('giongke').value};
   if(!rows.length)return;
