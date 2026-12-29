@@ -216,7 +216,7 @@ KHO.xuong={ten:'Xưởng làm việc',kenh:'duhoc',buoi:['nhaSang'],den:[-.3,3.4
   for(const x of [-6,-4,4,6])cayTan(L,x,10,{h:3.15,r:1.8,n:32});
   for(const x of [-3.4,3.4])L.hop(x,.008,-1,x+.06,.014,10,trang);
  };
- them('bong_da_thpt','Sân bóng đá',['sân bóng','sân bóng đá','sân đá bóng','sân bóng đá trường'],'BÓNG ĐÁ',L=>{
+ them('bong_da_thpt','Sân bóng đá',['sân bóng','sân bóng đá','sân đá bóng','sân bóng đá trường'],'BÓNG ĐÁ',(L,buoi,bongDong=false)=>{
   datNen(L,'#519859',11,-2,16);sanTheThao(L);
   for(let z=0;z<10;z+=2)L.hop(-3.4,.001,z,3.4,.004,z+1,'#68ab64',13);
   for(const z of [4.8,8])L.hop(-3.4,.01,z,3.4,.016,z+.07,trang);
@@ -224,6 +224,7 @@ KHO.xuong={ten:'Xưởng làm việc',kenh:'duhoc',buoi:['nhaSang'],den:[-.3,3.4
   L.hop(-2,2.12,8,2,2.23,8.12,trang);
   for(let i=0;i<=20;i++)L.ong([-2+.2*i,0,9],[-2+.2*i,2.15,8.1],.009,.009,trang,0,4);
   for(let i=1;i<11;i++)L.ong([-2,i*.2,9-i*.084],[2,i*.2,9-i*.084],.009,.009,trang,0,4);
+  if(bongDong)return;
   L.mem(1.08,.15,3.45,.15,.15,.15,trang,0,1);for(const x of [-.08,.07])L.mem(1.08+x,.17,3.33,.045,.04,.02,sat);
  });
  them('bong_ro_thpt','Sân bóng rổ',['sân bóng rổ','sân rổ','sân bóng rổ trường'],'BÓNG RỔ',L=>{
