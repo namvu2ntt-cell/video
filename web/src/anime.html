@@ -61,6 +61,17 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
 <section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh. Đồ vật, bối cảnh hay nhân vật nào chưa có, máy tự vẽ thêm.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
+<div style="background:#fffaf0;border:1px solid #dbcda9;border-radius:14px;padding:12px 16px;margin:12px 0">
+<label for=style20>Phong cách video · Chibi 3D</label>
+<select id=style20 style="width:100%;margin:6px 0">
+<option value=auto>V2.0 · Tự chọn theo từng câu</option>
+<option value=story>V2.0 · Kể chuyện tự nhiên</option>
+<option value=comedy>V2.0 · Hài Gen Z</option>
+<option value=fast>V2.0 · TikTok nhanh</option>
+<option value=classic>V1.5 · Bản cũ</option>
+</select>
+<p id=hint20 aria-live=polite style="margin:0"></p>
+</div>
 <details id=lopMau style="margin:12px 0;padding:12px;border:1px solid #dbcda9;border-radius:14px;background:#fffdf7">
 <summary style="cursor:pointer;font-weight:800">Tạo hình nhân vật · THPT Lốp Trưởng</summary>
 <p>Chọn mẫu và nhập đúng tên trong lời thoại. Mỗi lần áp dụng chỉ đổi một vai trong kịch bản ở bước 2.</p>
@@ -103,7 +114,7 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/may.js?v=key03"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src=/am/mat.js></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=20"></script><script src="/am/may.js?v=20"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -190,8 +201,13 @@ $('l2').onclick=async()=>chep(await lenh(),$('l2'));$('l3').onclick=()=>chep(len
 const datChe=k=>{che=GOI[k]?k:'ke';for(const x of $('loai').children)x.setAttribute('aria-pressed',String(x.dataset.k===che));$('ytuong').placeholder=GOI[che];layMau(che).catch(()=>{});doclai()};for(const x of $('loai').children)x.onclick=()=>datChe(x.dataset.k)
 for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Thanh Bình','Xuân Vĩnh','Phạm Tuyên','Thiền Tâm Đức','Trúc Ly','Ngọc Huyền','Ngọc Linh','Mai Anh','Quỳnh Anh','Đoan Trang'])$('giongke').add(new Option(g,g))
 // ---- kịch bản
-let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({kieu:che,giongKe:$('giongke').value||null})
-const luu=()=>nho('amweb',JSON.stringify({kb:$('kb').value,y:$('ytuong').value,dai:$('dai').value,che,nhac:$('nhac').value,g:$('giongke').value}))
+const style20=()=>$('style20').value||'auto'
+function hint20(){
+ $('hint20').textContent=({auto:'Tự chọn nhịp kể, hài hoặc nhanh theo lời thoại.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
+}
+$('style20').onchange=()=>{hint20();doclai()}
+let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
+const luu=()=>nho('amweb',JSON.stringify({style:style20(),kb:$('kb').value,y:$('ytuong').value,dai:$('dai').value,che,nhac:$('nhac').value,g:$('giongke').value}))
 function doclai(){luu();vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=$('kb').value;kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';return}
  let k;try{k=docKB(s,tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';return}dungKB(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2))));ENV_=[.5]}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này. Hãy gửi kịch bản cho Claude để sửa.';return}
  if(k.thieu.length)k.bao=k.bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
@@ -239,9 +255,9 @@ $('vethu').onclick=async()=>{if(dangve||dangtuve)return noi(dangtuve?'Máy đang
  try{await napSanPham(kbo);await Promise.all([700,800,900].map(w=>document.fonts.load(w+' 60px T','Đậuởệ')));const S=TL_.shots.filter(s=>s.t1-s.t0>.7),n=document.createElement('canvas');n.width=432;n.height=768;let i=0;for(const s of S){if(v!==vong)break;$('vethu').textContent=`Đang vẽ ${++i}/${S.length}`;await nghi_();veKB(s.t0+(s.t1-s.t0)*.6);n.getContext('2d').drawImage(C,0,0,432,768);const b=document.createElement('button'),m=new Image();m.src=n.toDataURL('image/jpeg',.85);m.alt='Hình '+i;b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}}
  catch(e){lo.hidden=false;lo.textContent='Máy này không vẽ thử được ('+String(e.message||e).slice(0,80)+'). Bạn vẫn bấm Dựng phim bình thường, máy chủ sẽ vẽ.'}
  dangve=0;nho('amdangve',null);$('vethu').disabled=false;$('vethu').textContent='Vẽ thử lại'}
-async function xemMayChu(){dangve=1;const kb0=$('kb').value,D=$('anhs'),lo=$('thuloi'),N=$('vethu'),t0=Date.now();let xong=0;D.replaceChildren();lo.hidden=false;lo.textContent='Máy chủ đang vẽ giúp, thường mất một đến hai phút. Máy của bạn không phải làm gì.';N.disabled=true;const dh=setInterval(()=>{N.textContent='Đang vẽ '+ph((Date.now()-t0)/1000)},1000)
- try{const{id}=await api('/api/am/xemthu',{script:$('kb').value,che});let s;for(;;){await new Promise(r=>setTimeout(r,5000));if($('kb').value!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');s=await api('/api/am/xemthu/'+id).catch(()=>({}));if(s.state==='xong')break;if(s.state==='loi')throw Error(s.error);if(Date.now()-t0>6e5)throw Error('Chờ quá lâu, hãy bấm lại')}
-  const a=new Image();a.src='/am/x/'+id;await a.decode();if($('kb').value!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');const k=s.info,c=k.cot,w=a.naturalWidth/c,h=a.naturalHeight/Math.ceil(k.tong/c),n=document.createElement('canvas');n.width=w;n.height=h
+async function xemMayChu(){dangve=1;const oldStyle=style20(),kb0=$('kb').value,D=$('anhs'),lo=$('thuloi'),N=$('vethu'),t0=Date.now();let xong=0;D.replaceChildren();lo.hidden=false;lo.textContent='Máy chủ đang vẽ giúp, thường mất một đến hai phút. Máy của bạn không phải làm gì.';N.disabled=true;const dh=setInterval(()=>{N.textContent='Đang vẽ '+ph((Date.now()-t0)/1000)},1000)
+ try{const{id}=await api('/api/am/xemthu',{script:$('kb').value,style:style20(),che});let s;for(;;){await new Promise(r=>setTimeout(r,5000));if(style20()!==oldStyle||$('kb').value!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');s=await api('/api/am/xemthu/'+id).catch(()=>({}));if(s.state==='xong')break;if(s.state==='loi')throw Error(s.error);if(Date.now()-t0>6e5)throw Error('Chờ quá lâu, hãy bấm lại')}
+  const a=new Image();a.src='/am/x/'+id;await a.decode();if(style20()!==oldStyle||$('kb').value!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');const k=s.info,c=k.cot,w=a.naturalWidth/c,h=a.naturalHeight/Math.ceil(k.tong/c),n=document.createElement('canvas');n.width=w;n.height=h
   const o=i=>{n.getContext('2d').drawImage(a,i%c*w,Math.floor(i/c)*h,w,h,0,0,w,h);return n.toDataURL('image/jpeg',.88)};for(let i=0;i<k.n;i++){const b=document.createElement('button'),m=new Image();m.src=o(i);m.alt='Hình '+(i+1);b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}k.ve.forEach((x,i)=>anhMC[x]=o(k.n+i));xong=1}
  catch(e){lo.textContent=String(e.message||e).slice(0,160)}
  clearInterval(dh);dangve=0;N.disabled=false;N.textContent='Vẽ thử lại';if(xong){lo.hidden=true;hienVe()}}
@@ -251,12 +267,12 @@ const PLAY='<svg viewBox="0 0 24 24"><path d="M5 3l16 9-16 9z"/></svg>',el=(t,c,
 function viec(t,s){$('viec').hidden=!t;$('viect').textContent=t||'';$('viecs').textContent=s||''}
 async function theo(id){clearTimeout(hentt);dangdung=true;$('go').disabled=true;$('go').textContent='Đang dựng một phim';try{const s=await api('/api/am/trangthai/'+id);if(s.state==='xong'||s.state==='loi'){nho('amjob',null);dangdung=false;$('go').disabled=!kbo;$('go').textContent='Dựng phim';viec();if(s.state==='xong'){noi('Phim đã xong');dsphim()}else{viec('Phim chưa dựng được',s.error);$('viec').querySelector('i').hidden=true}return}
  const p=s.since?Math.max(0,Math.round((Date.now()-Date.parse(s.since))/60000)):0;$('viec').querySelector('i').hidden=false;viec(s.state==='cho'?'Đang chờ máy dựng':`Đang dựng phim, đã ${p} phút`,'Bạn có thể tắt trang, lát mở lại vẫn thấy.')}catch(e){viec('Đang dựng phim','Mạng chập chờn, sẽ thử lại.')}hentt=setTimeout(()=>theo(id),9000)}
-$('go').onclick=async()=>{if(!kbo)return;if(kbo.thieu.length&&!confirm('Còn '+kbo.thieu.length+' thứ máy chưa vẽ xong ('+kbo.thieu.map(x=>x.ten).join(', ')+'). Vẫn dựng phim với cảnh gần giống?'))return;if(kbo.bao.length&&!confirm(`Còn ${kbo.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:$('kb').value,che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
+$('go').onclick=async()=>{if(!kbo)return;if(kbo.thieu.length&&!confirm('Còn '+kbo.thieu.length+' thứ máy chưa vẽ xong ('+kbo.thieu.map(x=>x.ten).join(', ')+'). Vẫn dựng phim với cảnh gần giống?'))return;if(kbo.bao.length&&!confirm(`Còn ${kbo.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:$('kb').value,style:style20(),che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items,an}=await api(window.dsUrl('/api/am/ds')),D=$('ds');DS=items.map(i=>i.title);window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.innerHTML='<p>Chưa có phim nào trong 2 ngày gần đây. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.</p>'
  for(const i of items){const r=el('div','phim'),g='/am/v/'+i.id,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g)
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
- N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
+ N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('style20').value=i.style||'classic';hint20();$('kb').value=i.script;doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
 ;(()=>{
 const el=id=>document.getElementById(id), kb=el('kb'), list=el('spLine'),panel=el('sonProduct'),msg=el('spMsg'),cv=el('spView');
 const key='sonstudio-products-v1', rx=/^\s*CẬN\s*:\s*(.+?)\s*$/i;
@@ -497,6 +513,6 @@ el('spApply').onclick=async()=>{
   const old=undo.old;undo=null;setScript(old);msg.textContent='Đã khôi phục kịch bản.';
  };
 })();
-;(async()=>{let s={},c=null;try{s=JSON.parse(nho('amweb')||'{}');c=JSON.parse(nho('amchuyen')||'null')}catch{}for(const[i,k]of[['ytuong','y'],['dai','dai'],['nhac','nhac'],['giongke','g']])if(s[k])$(i).value=s[k];if(!$('dai').value)$('dai').value=1;if(c){nho('amchuyen',null);s.kb=c.kb;s.che=c.che||'ke'}$('kb').value=s.kb||await layMau(s.che||'ke');datChe(s.che||'ke');dsphim();const j=nho('amjob');if(j)theo(j)})().catch(e=>noi(e.message))
+;(async()=>{let s={},c=null;try{s=JSON.parse(nho('amweb')||'{}');c=JSON.parse(nho('amchuyen')||'null')}catch{}for(const[i,k]of[['ytuong','y'],['dai','dai'],['nhac','nhac'],['giongke','g']])if(s[k])$(i).value=s[k];$('style20').value=s.style||'auto';hint20();if(!$('dai').value)$('dai').value=1;if(c){nho('amchuyen',null);s.kb=c.kb;s.che=c.che||'ke'}$('kb').value=s.kb||await layMau(s.che||'ke');datChe(s.che||'ke');dsphim();const j=nho('amjob');if(j)theo(j)})().catch(e=>noi(e.message))
 })()
 </script></html>
