@@ -37,5 +37,11 @@ function test(){
   assert.equal(tl.T,run('nhìn lên trời','classic')[0].T);
   assert(tl.shots.every((s,i)=>s.t1>s.t0&&(!i||s.t0===tl.shots[i-1].t1)));
  }
+ const cast='VAI: Tuấn = bạn nam; Lan = nữ\nCẢNH: Phòng khách | Tuấn, Lan\nKỂ: Lan đánh răng trước khi đi học.';
+ const group=dungKB(docKB(cast,{style:'auto',kieu:'ke'}),[3]).canh[0].P;
+ assert.equal(group.Lan.props20[0].key,'tooth');
+ assert(!group.Tuấn?.props20);
+ const manual=dungKB(docKB(cast+' | Lan (chống nạnh); Tuấn',{style:'auto',kieu:'ke'}),[3]);
+ assert(!manual.canh[0].P.Lan.props20);
  console.log('Motion 2.0 OK');
 }
