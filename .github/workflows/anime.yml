@@ -158,7 +158,18 @@ jobs:
           JOB_ID: ${{ inputs.job_id }}
         run: |
           mkdir -p out; [ -f out/info.json ] || echo '{"ok": false, "loai": "anime", "error": "Máy dựng bị dừng giữa chừng."}' > out/info.json
-          TAG="am-$JOB_ID"; ASSETS="out/info.json"
+          CLEAN_ID="$(python3 -c 'import os; print(os.environ["JOB_ID"].strip())')"
+          TAG="am-$CLEAN_ID"
+          if [[ -z "$CLEAN_ID" ]] || ! git check-ref-format "refs/tags/$TAG"; then
+            echo "::error::Mã phim không hợp lệ. Hãy dùng chữ, số, dấu gạch ngang."
+            exit 1
+          fi
+          if [[ "$CLEAN_ID" != "$JOB_ID" ]]; then
+            TAG="$TAG-$GITHUB_RUN_ID"
+            echo "Đã bỏ khoảng trắng và thêm mã lần chạy để tránh trùng mã."
+          fi
+          echo "Mã phát hành: $TAG"
+          ASSETS="out/info.json"
           if grep -q '"ok": true' out/info.json; then ASSETS="$ASSETS $(ls out/*.mp4 out/bia_*.jpg)"; fi
-          gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true
+          if [[ "$CLEAN_ID" == "$JOB_ID" ]]; then gh release delete "$TAG" --yes --cleanup-tag 2>/dev/null || true; fi
           gh release create "$TAG" $ASSETS --title "$TAG" --notes-file out/info.json --prerelease
