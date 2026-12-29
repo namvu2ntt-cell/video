@@ -414,7 +414,7 @@ function parse(src) {
   kb.canh = kb.canh.filter(c => c.y.length);
   { // câu mời ở màn kết: đọc sau câu hỏi, lúc thẻ thương hiệu hiện ra
     const k = kb.canh.flatMap(c => c.y).filter(y => y.loai === 'ket').pop(), tat = kb.moi && /^(tắt|tat|không|khong|bỏ|bo)$/i.test(kb.moi);
-    if (k && !tat && !/theo dõi|follow|lưu lại/i.test(k.loi)) { k.cta = kb.moi || (kb.con ? 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe phần tiếp theo nhé.' : 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe chuyện tiếp nhé.'); k.loi = k.loi.replace(/[^?!.…]$/, '$&.') + ' ' + k.cta; } }
+    if (k && (CHE === 'yt' || kb.moi) && !tat && !/theo dõi|follow|lưu lại/i.test(k.loi)) { k.cta = kb.moi || (kb.con ? 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe phần tiếp theo nhé.' : 'Nếu thấy hay, nhớ lưu lại và theo dõi để nghe chuyện tiếp nhé.'); k.loi = k.loi.replace(/[^?!.…]$/, '$&.') + ' ' + k.cta; } }
   kb.canh.forEach(c => c.y.forEach((y, i) => { if (y.khung && !y.hang.length && !y.dau && !y.hat && !y.chon && !c.y.slice(i + 1).some(z => z.khung === y.khung && (z.hang.length || z.dau || z.hat || z.chon))) { const dau = c.y.findIndex(z => z.khung === y.khung); if (dau !== i) y.khung = null; } }));
   const dem = {}; kb.canh.forEach(c => c.y.forEach(y => { if (y.ai) dem[y.ai] = (dem[y.ai] || 0) + 1; }));
   const tatCa = kb.canh.flatMap(c => c.y.map(y => y.loi)).join(' ');
@@ -425,7 +425,7 @@ function parse(src) {
     new Set(kb.canh.flatMap(c => c.y.map(y => y.khung)).filter(B => B && B.kieu === 'hoadon')).forEach(B => { const q = B.d.findIndex(r => r.dam); if (q < 1) return; const v = B.d.slice(0, q).map(r => so(r.b)), chot = so(B.d[q].b); if (chot == null || v.includes(null)) return; const tong = v.reduce((x, y) => x + y, 0); if (tong !== chot) kb.bao.push(`Hóa đơn "${B.ten}" tính chưa khớp: cộng trừ ra ${viet(tong)} nhưng dòng "${B.d[q].a}" ghi ${B.d[q].b}. Hãy xem lại số.`); }); }
   kb.chinh = chinh; kb.toi = /(^|[^\p{L}])tôi(?![\p{L}])/iu.test(kb.canh.flatMap(c => c.y.filter(y => y.loai === 'ke').map(y => y.loi)).join(' '));
   if (!kb.ke) kb.ke = kb.toi ? kb.vai[chinh].giong : 'Thiện Minh';
-  if (!kb.ten) kb.ten = 'Chuyện du học';
+  if (!kb.ten) kb.ten = 'Kể chuyện';
   if (!kb.nhac) kb.nhac = /buồn|khóc|mẹ|nhớ|nợ/i.test(tatCa) ? 'tram_lang' : 'nhe_nhang';
   let truoc = null;
   kb.canh.forEach((c, i) => {
@@ -888,7 +888,7 @@ const vien = () => { const q = g.createRadialGradient(W / 2, PH * .46, PH * .34,
 function bongNoi(b, cs, cam, t, env) { const k = back((t - b.t0) / .26) * (1 - ez((t - b.t1 + .14) / .14)); if (k <= 0) return; const a = cs.A.find(z => z.ten === b.ai); if (!a) return; const N = NEN[cs.nen], S = N.s * (DANG[a.dang].be || 1), st = tinh(a, t, 0), dh = dauO(st.p, st.f), X = (a.x + dh[0] * S - cam.cx) * cam.z + W / 2, Yd = (N.gy + (dh[1] - 100) * S - cam.cy) * cam.z + PH / 2;
   const size = b.s.length > 70 ? 43 : 48, dong = goi(b.s, size, 660); let w = 0; g.font = `700 ${size}px ${FT}`; dong.forEach(l => w = Math.max(w, g.measureText(l).width)); w += 76; const h = dong.length * size * 1.28 + 46; let y = cl(Yd - h - 44, 26, PH - 400), x = cl(X - w * (a.f > 0 ? .4 : .6), 26, W - 26 - w), ty = cl(Yd, y + h + 18, y + h + 60), tx = cl(X, x + 56, x + w - 56);
   g.save(); g.translate(tx, ty); g.scale(k, k); g.translate(-tx, -ty); const hinh = () => { g.beginPath(); g.roundRect(x, y, w, h, 34); }; g.fillStyle = 'rgba(20,10,20,.25)'; g.save(); g.translate(7, 10); hinh(); g.fill(); g.restore(); hinh(); g.fillStyle = '#fffdf8'; g.fill(); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.moveTo(tx - 24, y + h - 5); g.lineTo(tx + (X > tx ? 10 : X < tx ? -10 : 0), ty); g.lineTo(tx + 24, y + h - 5); g.fillStyle = '#fffdf8'; g.fill(); g.beginPath(); g.moveTo(tx - 24, y + h); g.lineTo(tx + (X > tx ? 10 : X < tx ? -10 : 0), ty); g.lineTo(tx + 24, y + h); g.lineJoin = 'round'; g.stroke(); dong.forEach((l, i) => TX(l, x + w / 2, y + 25 + size * .64 + i * size * 1.28, size)); g.restore(); }
-const GC0 = 'Nhân vật và câu chuyện được hư cấu'; let CH = 'Bùi Văn Bắc · Chuyện du học', GC = GC0;
+const GC0 = 'Nhân vật và câu chuyện được hư cấu'; let CH = '', GC = GC0;
 function draw(ctx, tl, t, env, ngang) { // env(t) 0..1: độ to của giọng
   if (tl.kb.kieu === 'phim') return drawP(ctx, tl, t, env, ngang); if (tl.kb.kieu !== 'tranh') return drawQ(ctx, tl, t, env, ngang); datKhung(0); FT = FTT;
   g = ctx; T = t; boil = Math.floor(t * 6); sd = 0; HALO = 0; const bien = env || (x => { const n = tl.noi.find(q => x >= q.t && x < q.t + q.d); return n ? Math.abs(Math.sin(x * 13) + .4 * Math.sin(x * 23)) * .6 : 0; });
@@ -1281,7 +1281,7 @@ function bongQ(b, t, X, Yd, f) { const k = back((t - b.t0) / .28) * (1 - ez((t -
 function ketQ(S, t, tl) { const u = t - S.t0; FR(0, 0, QW, QH, YEL); g.fillStyle = 'rgba(255,255,255,.17)'; for (let i = 0; i < 14; i++) { const a = i * Math.PI / 7 + u * .08; g.beginPath(); const ky = NG ? 430 : 640; g.moveTo(QM, ky); g.lineTo(QM + Math.cos(a) * 1400, ky + Math.sin(a) * 1400); g.lineTo(QM + Math.cos(a + .2) * 1400, ky + Math.sin(a + .2) * 1400); g.fill(); } const L = S.ket.filter(s => !/\?$/.test(s)), H_ = S.ket.find(s => /\?$/.test(s)), a = back(u / .35); g.save(); g.translate(QM, NG ? 270 : 150); g.scale(a, a); L.slice(0, 2).forEach((s, i) => TT(s, 0, (i - (Math.min(2, L.length) - 1) / 2) * 94, coVua(s, 72, 960, 800, FTT), { col: i ? '#b32a16' : INK })); g.restore();
   const v = Object.keys(tl.kb.vai), c1 = tl.kb.chinh, c2 = v.find(x => ['me', 'bo'].includes(tl.kb.vai[x].dang)) || v.find(x => x !== c1); for (const [ten, x, f, s] of NG ? [[c1, 250, 1, 1.35], [c2, 1680, -1, 1.27]] : [[c1, c2 ? 380 : 540, 1, 1.15], [c2, 700, -1, 1.08]]) if (ten) { g.save(); g.translate(x, NG ? 775 : 965); g.scale(s, s); nguoiQ({ dang: tl.kb.vai[ten].dang, f, p: { ...GOC, ...(f > 0 ? { aF: [126, 160 + s_(9) * 18] } : {}) }, cam: 'cuoi', noi: 0, ph: f, balo: f > 0 }); g.restore(); }
   if (H_ && t > S.hoi) { const b = back((t - S.hoi) / .35), z = coVua(H_, 46, 820), w = (g.font = `800 ${z}px ${FT}`, g.measureText(H_).width) / 2 + 44; g.save(); g.translate(QM, NG ? 470 : 372); g.scale(b, b); R(-w, -54, w * 2, 108, '#fff', 9); TX(H_, 0, 3, z, { w: 800 }); g.restore(); }
-  if (!['cu', 'tren'].includes(NHAN)) ketThuongHieu(S, t, tl); }
+  if (CHE === 'yt' && !['cu', 'tren'].includes(NHAN)) ketThuongHieu(S, t, tl); }
 
 /* ---------- dựng khung hình ---------- */
 function quayQ(S, cs, t, x0, w, z0) { const u = cl((t - S.t0) / Math.max(1.2, S.t1 - S.t0)), a = cs.A.find(q => q.ten === S.dich) || cs.A[0], st = tinh(a, t, 0), d = dauO(st.p, st.f), be = DANG[a.dang].be || 1; let z, cx, cy; if (S.co === 'can') { z = 1.22 + .08 * ez(u); cx = a.x + a.f * 60; cy = QG + d[1] * QS * be + .1 * QH / z; } else if (S.co === 'chot') { const q = Math.max(0, T - S.t0), k = 1 - Math.exp(-q * 14), r = Math.exp(-q * 5); z = (NG ? 1.25 : 1.3) + .3 * k; cx = a.x + a.f * 30 + Math.sin(q * 61) * 16 * r; cy = QG + d[1] * QS * be + .04 * QH / z + Math.sin(q * 47 + 1) * 12 * r; } else if (S.co === 'trung') { z = (NG ? .9 : .92) + .05 * ez(u); cx = (a.x + QX) / 2; cy = QG + d[1] * QS * be + .13 * QH / z; } else { z = (NG ? .83 : .76) + .045 * ez(u); cx = QX; cy = NG ? 1262 - QH / 2 / z : 675 + 40 * ez(u); } if (!NG) z *= ZQ; const hh = QH / 2 / z, theo = a.dc && a.dc.length ? a.dc.filter(q => t >= q.t0).pop() : null, xa = theo ? xaDi({ ten: theo.ai, dc: a.dc }, t) : 0; return { z, cx: cl(cx, QM / z, WW - QM / z) + xa, cy: cl(cy, hh, WH - hh) }; }
@@ -1319,7 +1319,7 @@ function drawQ(ctx, tl, t, env, ngang) {
     tl.bong.filter(b => b.ci === S.ci && t >= b.t0 && t < b.t1).forEach(b => { const v = vtri[b.ai]; if (v) bongQ(b, t, v[0], v[1] - (nhanCua(cs.nhan, b.ai) ? 58 * (v[3] || 1) : 0), v[2]); }); phuKienQ(tl, S, t, ai => vtri[ai] || [QM, 420]); }
   for (const c of tl.canh.slice(1)) { if (c.cat) continue; const u = (t - c.t0 + .22) / .44; if (u > 0 && u < 1) { g.fillStyle = YEL; const m = NG ? 2250 : 1400, x = -(m + 100) + u * (QW + m + 520); g.beginPath(); g.moveTo(x - 100, 0); g.lineTo(x + m, 0); g.lineTo(x + m - 150, QH); g.lineTo(x - 250, QH); g.fill(); } }
   g.restore(); sd = 9000; P([[-10, QY], [QW + 10, QY]], { w: 8 }); P([[-10, QY + QH], [QW + 10, QY + QH]], { w: 8 });
-  const ph = tl.phu.find(p => t >= p.t0 && t < p.t1); if (ph) { if (NG) phuDe(ph, t, QM, 994, 56, 1640, { cao: 70, trang: SK }); else phuDe(ph, t, QM, QY + QH + 64, 64, 740, { mot: 1, trang: SK }); } else if (S.co === 'ket') { TX(tl.kb.con ? 'Theo dõi để xem phần tiếp theo' : 'Theo dõi để nghe chuyện sau', QM, NG ? 998 : QY + QH + 76, 52, { w: 800, col: SK ? '#f7efdc' : INK }); }
+  const ph = tl.phu.find(p => t >= p.t0 && t < p.t1); if (ph) { if (NG) phuDe(ph, t, QM, 994, 56, 1640, { cao: 70, trang: SK }); else phuDe(ph, t, QM, QY + QH + 64, 64, 740, { mot: 1, trang: SK }); } else if (CHE === 'yt' && S.co === 'ket') { TX(tl.kb.con ? 'Theo dõi để xem phần tiếp theo' : 'Theo dõi để nghe chuyện sau', QM, NG ? 998 : QY + QH + 76, 52, { w: 800, col: SK ? '#f7efdc' : INK }); }
   if (!NG && NHAN !== 'cu') nhanKenh(tl, S); else { if (CH) TT(CH, NG ? 1876 : 540, NG ? 34 : 1690, NG ? 28 : 36, { col: '#4b4542', al: NG ? 'right' : 'center' }); if (GC) TX(GC === GC0 && tl.kb.that ? 'Dựa trên chuyện thật, tên nhân vật đã thay đổi' : GC, NG ? 1876 : 540, NG ? 68 : 1738, NG ? 22 : 26, { al: NG ? 'right' : 'center', w: 500, col: '#857c73' }); }
   if (t > tl.T - .4) { g.globalAlpha = ez((t - tl.T + .4) / .4); FR(0, QY, QW, QH, SK ? NEN_TOI : PAPER); g.globalAlpha = 1; }
 }
@@ -1339,14 +1339,11 @@ function anhDoi(cx, cy, r) { // hình đại diện kênh Chuyện Đời: ngư�
   g.beginPath(); g.arc(cx, cy, r, 0, 7); g.lineWidth = 7; g.strokeStyle = INK; g.stroke(); }
 const coChoKB = tl => !!(tl && Object.values(tl.kb.vai || {}).some(v => DANG[v.dang] && DANG[v.dang].cho));
 const anhKenh = (cx, cy, r, tl) => CHE !== 'yt' ? anhBac(cx, cy, r) : coChoKB(tl) ? anhCho(cx, cy, r) : anhDoi(cx, cy, r);
-function tenKenh(tl) { if (CHE !== 'yt') return ['Bùi Văn Bắc', 'Chuyện du học']; const t = (CH || '').split(/\s*[·|]\s*/); return [t[0] || '', t.slice(1).join(' · ') || (t[0] ? (coChoKB(tl) ? 'Ở cái làng này' : 'Kể chuyện đời thường') : '')]; }
+function tenKenh(tl) { if (CHE !== 'yt') return [CH, '']; const t = (CH || '').split(/\s*[·|]\s*/); return [t[0] || '', t.slice(1).join(' · ') || (t[0] ? (coChoKB(tl) ? 'Ở cái làng này' : 'Kể chuyện đời thường') : '')]; }
 const NUT_KET = () => CHE === 'yt' ? ['Thích', 'Đăng ký', 'Lưu', 'Chia sẻ'] : ['Tim', 'Theo dõi', 'Lưu', 'Chia sẻ'];
 function nhanKenh(tl, S) { const gc = GC ? (GC === GC0 && tl.kb.that ? 'Dựa trên chuyện thật, tên nhân vật đã thay đổi' : GC) : '';
   if (NHAN === 'tren') { if (CH) TT(CH, 540, 46, 34, { col: '#4b4542' }); if (gc) TX(gc, 540, 88, 24, { w: 500, col: '#857c73' }); return; }
-  if (NHAN === 'huy' && S.co !== 'ket' && !S.hai && CHE !== 'yt') { const y = QY + 78, ten = 'Bắc · Chuyện du học', mo = 1 - cl((T - 3) / .4); // sau 3 giây chỉ còn hình tròn
-    if (mo > 0) { const w = voiFont(FTT, () => { g.font = `800 38px ${FTT}`; return g.measureText(ten).width; }) + 150; g.save(); g.globalAlpha = mo; R(34, y - 42, w, 84, '#fffdf6', 7); const of = FT; FT = FTT; TX(ten, 34 + 92 + (w - 92) / 2, y + 2, 38, { w: 800 }); FT = of; g.restore(); }
-    anhBac(76, y, 58); }
-  if (NHAN === 'goc') anhBac(90, QY + QH + 64, 60);
+  if (CH && CHE !== 'yt') TT(CH, 540, 46, 34, { col: '#4b4542' });
   if (gc) TX(gc, 540, QY + QH + 116, 22, { w: 500, col: '#857c73' }); }
 
 function bieuTuong(i) { // tim, theo dõi, lưu, chia sẻ
@@ -1705,13 +1702,13 @@ function baiDang(kb, kenh, chuong) { // chuong: [{t, so, ten}] lấy từ video 
   const fb = `${ten.toUpperCase()}\n\n${mo.join('\n\n')}\n\n…\n\n${giua && !mo.includes(giua) ? giua + '\n\n' : ''}Phần còn lại, mời bạn xem trong video.\n\n${hoiYt} Kể cho mình nghe dưới bình luận nhé.\n\n${that}\n${kenh || ''}\n\n${the.join(' ')}`.replace(/\n{3,}/g, '\n\n');
   const gio = x => { x = Math.floor(x); const h = Math.floor(x / 3600), m = Math.floor(x / 60) % 60, z = String(x % 60).padStart(2, '0'); return h ? `${h}:${String(m).padStart(2, '0')}:${z}` : `${m}:${z}`; };
   const ch = (chuong || []).filter(c => c && c.ten), moc = ch.length >= 2 ? `CHƯƠNG:\n${ch[0].t > 9 ? '0:00 Mở đầu\n' : ''}${ch.map((c, i) => `${gio(i === 0 && c.t <= 9 ? 0 : c.t)} Phần ${c.so}: ${c.ten}`).join('\n')}\n\n` : '';
-  const tt = `${ten}. ${hoiYt} ${[...the].slice(0, 5).join(' ')}`, td = CHE === 'yt' ? ten : `${ten} | Chuyện du học`, yt = CHE === 'yt'
+  const tt = `${ten}. ${hoiYt} ${[...the].slice(0, 5).join(' ')}`, td = ten, yt = CHE === 'yt'
     ? `TIÊU ĐỀ: ${td}\n\n${mo.slice(0, 2).join(' ')}\n\n${hoiYt}\n\n${coCho ? 'Hai con chó đầu ngõ kể chuyện làng. ' : ''}Đăng ký kênh để nghe chuyện tiếp theo.\n\n${moc}${that}\n\n${the.join(' ')}`
-    : `TIÊU ĐỀ: ${td}\n\n${mo.slice(0, 2).join(' ')}\n\n${hoi}\n\nMỗi tập là một câu chuyện đời du học, kể bằng người que. Đăng ký kênh để nghe chuyện tiếp theo.\n\n${that}\n\n${the.join(' ')} #shorts`;
+    : `TIÊU ĐỀ: ${td}\n\n${mo.slice(0, 2).join(' ')}\n\n${hoi}\n\n${that}\n\n${the.join(' ')} #shorts`;
   return { fb: D.fb || fb, tt: D.tt || tt, yt: D.yt ? (moc && !/\b0:00\b/.test(D.yt) ? D.yt.replace(/\n*(#\S+(?:\s+#\S+)*)\s*$/, m => '\n\n' + moc.trim() + m) : D.yt) : yt, ghim: D.ghim || hoiYt, tuAI: !!(D.fb || D.tt || D.yt) }; }
 
 const tuDien = () => ({ canh: Object.values(NEN).filter(n => CP || !n.moi).map(n => n.ten), cam: CAM.map(c => c[0].split('|')[0]), hanh: HANH.map(c => c[0].split('|')[0]), vat: VAT.map(c => c[0].split('|')[0]) });
 // nơi do anh tự thêm trên trang web: [{ id, ten, k, amb }]
 function themNen(ds) { (ds || []).forEach(n => { if (!n || !/^[a-z0-9_]+$/.test(n.id || '') || !n.ten || NEN[n.id] && !NEN[n.id].tu) return; NEN[n.id] = { moi: 1, tu: 1, gan: 'pho_viet', ten: n.ten, k: [n.ten, ...String(n.k || '').split(/[,|]/)].map(x => x.trim().toLowerCase()).filter(Boolean).join('|'), fx: 1210, gy: 1250, s: 1.5, amb: ['que', 'pho', 'phong', 'xuong', 'bep', 'dem'].includes(n.amb) ? n.amb : 'phong', tam: [{ que: 'canh', pho: 'pho', dem: 'canh' }[n.amb] || 'phong', { troi: n.amb === 'dem' ? 'dem' : 'ngay', lop: ['nui', 'cay'] }] }; }); }
-window.KC = { sonProducts:true, khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /Bùi Văn Bắc/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
+window.KC = { sonProducts:true, khop, themNen, veHinh, tuDien, bia, dsBia, chuBia, baiDang, parse, build, load, draw, loiCua, NEN, DANG, VE_VAT, HD, uoc, W, H, dat: o => { if (o.che != null) { CHE = o.che === 'yt' ? 'yt' : 'duhoc'; SKC = o.che === 'sankhau' ? 1 : 0; CP = o.che === 'phim' ? 1 : 0; if (CHE === 'yt' && o.kenh == null && /Bùi Văn Bắc/.test(CH)) CH = 'Chuyện Đời'; } if (o.nhan != null) NHAN = o.nhan; if (o.kenh != null) CH = /^(?:Bùi Văn Bắc|Bắc)(?:\s*[·–|\-]\s*Chuyện du học)?$/i.test(String(o.kenh).trim()) ? '' : o.kenh; if (o.ghichu != null) GC = o.ghichu; }, KHO };
 })();
