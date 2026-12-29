@@ -1,0 +1,47 @@
+name: Motion 1.5 render check
+on:
+  push:
+    branches: [sonstudio/motion-1-5]
+    paths: ['.github/workflows/check-motion15.yml']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright
+      - name: Render frames
+        run: |
+          python -u - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import shutil,base64
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=shutil.which("google-chrome"),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--allow-file-access-from-files'])
+              p=b.new_page()
+              p.on("pageerror",lambda e: print(str(e)))
+              p.goto(Path('anime/phim.html').resolve().as_uri())
+              p.evaluate('san()')
+              script="""VAI: An = bạn nam, áo thể thao xanh dương, tóc nâu; Bình = nam, sơ mi trắng, kính; Lan = nữ, sơ mi trắng
+          CẢNH: Sân bóng đá | An, Bình
+          KỂ: Chiều nay An lấy đà sút bóng lên trời, rồi vuốt tóc cực kỳ tự tin.
+          CẢNH: Sân trường | Lan, An, Bình
+          [Lan: đi]
+          Lan (vẫy tay): Các cậu ơi, nhìn này!
+          Lan (chỉ tay): Cậu vừa sút bóng vỡ kính đấy!
+          An (ôm đầu): Hả?
+          KỂ: Lần đầu được xin số."""
+              print(p.evaluate("""s=>{const k=docKB(s);dungKB(k,[5,2,2,1,3]);ENV_=Array(2000).fill(.55);return TL_.shots.map(s=>[s.k,s.t0,s.t1])}""",script))
+              data=p.evaluate("""()=>{const a=cvs(1008,896),g=a.getContext('2d'),h=TL_.canh[0].sut15.hit,v=TL_.noi;[h-.38,h,h+.19,h+.9,v[1].t+.66,v[2].t+.73,v[3].t+.51,v[4].t+2.42].forEach((t,i)=>g.drawImage(veKB(t),i%4*252,Math.floor(i/4)*448,252,448));return a.toDataURL('image/jpeg',.94)}""")
+              Path("motion.jpg").write_bytes(base64.b64decode(data.split(',')[1]))
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: motion
+          path: motion.jpg
+          retention-days: 1
