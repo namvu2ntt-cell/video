@@ -464,9 +464,20 @@ const Acting212=(()=>{
     box(235,y+16,610,265,18,'#506691');box(248,y+16,584,248,14,'#fffaf0');
     line(540,y+20,540,y+258,4,'#cfc9b4');
     for(let i=0;i<7;i++)for(const x of [272,563])line(x,y+53+29*i,x+240,y+53+29*i,2,'#b6cad8');
-    const tip=A[0]+28;
-    line(tip,y+66,A[0]-15,A[1]-36,18,'#1d4271');line(tip,y+66,tip-9,y+51,9,ink);
-    line(290,y+66,tip,y+66,4,'#364d8a');
+    if(k==='nap'){
+     // Put the pencil on the notebook instead of following the sleeping wrist.
+     line(625,y+197,770,y+65,21,'#204679');
+     line(608,y+212,625,y+197,12,'#dbab74');
+     line(607,y+214,611,y+210,7,ink);
+     line(767,y+68,780,y+56,20,'#ea8682');
+    }else{
+     const elbow=d.J[7],wrist=d.J[8],grip=at(wrist.map((q,i)=>q+.24*(q-elbow[i])));
+     const tip=grip[0]+28;
+     line(290,y+66,tip,y+66,4,'#364d8a');
+     line(tip,y+66,grip[0]-10,grip[1]-36,17,'#1d4271');
+     line(tip,y+66,tip-7,y+51,8,ink);
+     line(grip[0]-13,grip[1]+4,grip[0]+9,grip[1]-4,16,'#f7b691');
+    }
    }else if(k==='buds'){
     const lift=mem(f/.43),ear=side=>at(cong(d.J[2],nv(cv(d.HM),[side*.253,-.05,.075])));
     for(const [side,hand] of [[1,A],[-1,B]]){
