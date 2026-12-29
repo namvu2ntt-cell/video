@@ -140,3 +140,136 @@ KHO.xuong={ten:'Xưởng làm việc',kenh:'duhoc',buoi:['nhaSang'],den:[-.3,3.4
   L.hop(1.55,0,4.1,3.4,1.75,5.3,'#4f8f7a',0,{b:1});L.hop(1.6,1.75,4.2,2.5,2.2,5.1,'#3f7a68');L.hop(1.75,.75,4.08,2.55,1.4,4.1,'#22303c');L.hop(2.75,.95,4.08,3.2,1.45,4.1,'#22343c');L.hop(2.79,1.2,4.07,3.16,1.42,4.08,'#7fe0b0',6);for(let i=0;i<3;i++)L.mem(2.83+i*.14,1.06,4.07,.035,.035,.02,['#ff5a4a','#ffd035','#5fe07a'][i],6,1);L.tien(3.1,1.75,4.6,[[.04,0],[.04,.3]],'#8a94a0',0,{n:8});L.mem(3.1,2.1,4.6,.06,.08,.06,'#ff8a3a',6,1);L.ong([2.05,2.2,4.6],[2.05,h,4.6],.14,.14,'#aeb8c4',0,16);bienP(L,[[1.55,.05,4.09],[3.4,.05,4.09],[3.4,.2,4.09],[1.55,.2,4.09]],uv(0,760,1200,120),0);
   // pallet thùng
   const pl=(X,z)=>{for(let i=0;i<4;i++)L.hop(X-.5,.06,z+i*.24,X+.5,.10,z+.18+i*.24,'#b08a54',3);for(const a of[-.45,-.03,.38])L.hop(X+a,0,z,X+a+.07,.06,z+.9,'#8a6a40',3);[[-.48,0],[.02,0],[-.48,1],[.02,1],[-.2,2]].forEach(([a,r])=>L.hop(X+a,.10+r*.40,z+.05,X+a+.46,.48+r*.40,z+.8,'#c79a62',0,{u:uv(520,240,500,500),b:1}));};pl(-2.9,4.6);pl(-1.6,4.75);pl(2.7,2.2);L.mat([[-.3,.004,-1.5],[-.2,.004,-1.5],[-.2,.004,5.9],[-.3,.004,5.9]],'#ffd035');L.mat([[1.25,.004,-1.5],[1.35,.004,-1.5],[1.35,.004,5.9],[1.25,.004,5.9]],'#ffd035');}};
+
+// THPT Lốp Trưởng. Giữ lối đi ở giữa cho các góc máy và nhân vật.
+{
+ const kem='#fff1cf',vang='#f4c573',xanh='#258e89',trang='#fffaf2',sat='#3c5366';
+ const truong=(L,z=10,n=3)=>{
+  for(let i=0;i<n;i++){
+   const y=2.55*i;
+   L.hop(-11,y,z,11,y+2.55,z+3,vang,1);
+   L.hop(-11,y+2.42,z-1.2,11,y+2.58,z,kem);
+   for(let j=-5;j<=5;j++){
+    const x=2*j;
+    L.hop(x-.72,y+.65,z-.07,x+.72,y+2.03,z,kem);
+    L.hop(x-.65,y+.73,z-.1,x+.65,y+1.96,z-.06,'#60afbd');
+    L.hop(x-.03,y+.73,z-.14,x+.03,y+1.96,z-.1,trang);
+    L.hop(x+.88,y,z-1.14,x+1.08,y+2.45,z-.92,kem);
+    if(i)for(let a=0;a<6;a++)L.hop(x-1+a/3,y,z-1.1,x-.97+a/3,y+.8,z-1.07,xanh);
+   }
+   if(i)L.hop(-11,y+.8,z-1.14,11,y+.86,z-1,xanh);
+  }
+  L.hop(-11,n*2.55,z-1.3,11,n*2.55+.24,z+3,'#be5142');
+ };
+ const bienTen=(L,x,y,z,w)=>bien(L,x-w/2,y,z,x+w/2,y+w/5,uv(0,0,1500,300),0);
+ const them=(id,ten,goi,chu,dung,ngoai=true,mau=xanh)=>{
+  KHO[id]={ten,goi,kenh:'duhoc',thpt:true,buoi:ngoai?['sang','chieu']:['nhaSang'],ngoaiTroi:ngoai?1:0,
+   troi:1,nui:0,loc:'sang',thu:['nam',0,2.65,0],cam:{y:1.33,hor:960},hat:ngoai?{chieu:['canh']}:['bui'],
+   anh(g){o_(g,0,0,1500,300,mau);g.strokeStyle=kem;g.lineWidth=9;g.strokeRect(16,16,1468,268);
+    g.fillStyle=trang;g.font='900 150px T, DejaVu Sans, Arial, sans-serif';g.fillText(chu,750,154,1380);
+    o_(g,0,320,1200,600,'#24534a');
+    ['Bánh mì     15k','Sữa tươi     8k','Trà đào     12k'].forEach((t,i)=>cu(g,t,600,430+185*i,126,kem,"T, DejaVu Sans, Arial, sans-serif"));
+   },dung};
+ };
+ const phuong=(L,x,z)=>{
+  cayTan(L,x,z,{h:3.15,r:1.34,n:44,w:.18});
+  const R=sr(127);
+  for(let i=0;i<52;i++){
+   const a=i*2.4,r=.25+R()*1.04;
+   L.mem(x+r*Math.cos(a),2.87+R()*.98,z-1.01+.35*r*Math.sin(a),.13,.11,.11,['#f74928','#ff8038','#c32f32'][i%3],0,1);
+  }
+  for(let i=0;i<65;i++){const X=x+R()*4-2,Z=z+R()*4-2;L.hop(X,.006,Z,X+.045,.009,Z+.027,'#ec6036')}
+ };
+ them('san_phuong','Sân trường',['sân trường','sân trường có cây phượng','gốc phượng','sân chào cờ','sân trường giờ ra chơi'],'THPT Lốp Trưởng',L=>{
+  datNen(L,'#dfab80',12,-2,14,12);truong(L);
+  bienTen(L,0,3.18,8.75,3.85);
+  phuong(L,-2.33,5.55);phuong(L,2.96,6.15);
+  for(const x of [-1.65,1.65]){
+   ban(L,x,4.19,1.35,.39,.43,'#d2d6d4');L.hop(x-.67,.52,4.35,x+.67,.85,4.43,'#85abad');
+   for(const k of [-.5,.5])L.hop(x+k,.32,4.35,x+k+.06,.82,4.42,sat);
+  }
+ });
+ them('hanh_lang_lop','Hành lang lớp học',['hành lang','hành lang lớp học','hành lang trường','trước cửa lớp'],'LỚP 12A1',L=>{
+  datNen(L,'#ecd9bb',3,-2,14,12);L.hop(-2.4,3,-2,2.4,3.2,14,kem);
+  L.hop(-2.48,0,-2,-2.25,3,14,vang);L.hop(2.1,0,-2,2.3,.85,14,kem);L.hop(2.08,.85,-2,2.32,.94,14,xanh);
+  for(let z=0;z<14;z+=3.3){
+   L.hop(-2.26,0,z,-2.17,2.24,z+1.12,xanh);L.hop(-2.17,1.2,z+.12,-2.14,2,z+1,'#a2d7e2');
+   L.hop(-2.26,.98,z+1.4,-2.16,2.2,z+3,'#7fbcd1');
+   L.hop(2.02,0,z,2.32,3,z+.3,kem);L.hop(-.62,2.95,z,.62,3,z+.14,trang,6);
+   cayTan(L,4,z+1,{h:2,r:1.3,n:20});
+  }
+  L.hop(-2.2,2.31,4.82,-.95,2.34,4.87,sat);L.hop(-2.25,0,13,2.3,3,13.2,vang);L.hop(-1.16,.67,12.85,1.16,2.3,12.96,xanh);for(let i=0;i<4;i++)L.hop(-1+i*.52,1.18,12.8,-.61+i*.52,1.95,12.84,i%2?trang:kem);bienTen(L,-1.56,2.09,4.8,1.32);chauCay(L,1.6,5.2,1.25);
+ });
+ them('can_tin_thpt','Căn tin trường',['căn tin','căng tin','căn tin trường','căng tin trường','nhà ăn học sinh'],'CĂN TIN',L=>{
+  phongHop(L,{x:4,z:6,t:kem,s:'#e0c398',sm:12});
+  for(const x of [-1.8,.1,1.9]){L.ong([x,3.1,4.2],[x,2.67,4.2],.013,.013,sat);L.tien(x,2.51,4.2,[[.21,0],[.075,.16],[0,.16]],"#e56830")}
+  L.hop(-3,0,4.8,3,.94,5.5,xanh,0,{b:1});L.hop(-3.1,.94,4.7,3.1,1,5.6,'#bf7746',3);
+  bienTen(L,0,2.32,5.8,2.85);bien(L,-2.32,1.32,5.86,-.55,2.21,uv(0,320,1200,600),0);
+  for(let j=0;j<3;j++){
+   const y=1.07+j*.4;L.hop(.25,y,5.53,2.75,y+.05,6,'#905736');
+   for(let i=0;i<9;i++)L.tien(.42+i*.26,y+.05,5.67,[[.084,0],[.084,.19],[.046,.24],[.046,.28]],['#e04b39','#85c962','#eab339'][i%3],0,{n:8});
+  }
+  for(const x of [-1.86,1.86]){ban(L,x,3.35,1.05,.66);ghe(L,x,2.72,{c:'#e66740'});ghe(L,x,4,{c:'#e66740'})}
+ },false,'#b54730');
+ const sanTheThao=L=>{
+  truong(L,16,2);
+  for(const x of [-6,-4,4,6])cayTan(L,x,10,{h:3.15,r:1.8,n:32});
+  for(const x of [-3.4,3.4])L.hop(x,.008,-1,x+.06,.014,10,trang);
+ };
+ them('bong_da_thpt','Sân bóng đá',['sân bóng','sân bóng đá','sân đá bóng','sân bóng đá trường'],'BÓNG ĐÁ',L=>{
+  datNen(L,'#519859',11,-2,16);sanTheThao(L);
+  for(let z=0;z<10;z+=2)L.hop(-3.4,.001,z,3.4,.004,z+1,'#68ab64',13);
+  for(const z of [4.8,8])L.hop(-3.4,.01,z,3.4,.016,z+.07,trang);
+  for(const x of [-2,2]){L.hop(x-.06,0,8,x+.06,2.2,8.12,trang);L.ong([x,2.2,8],[x,0,9],.035,.035,trang)}
+  L.hop(-2,2.12,8,2,2.23,8.12,trang);
+  for(let i=0;i<=20;i++)L.ong([-2+.2*i,0,9],[-2+.2*i,2.15,8.1],.009,.009,trang,0,4);
+  for(let i=1;i<11;i++)L.ong([-2,i*.2,9-i*.084],[2,i*.2,9-i*.084],.009,.009,trang,0,4);
+  L.mem(1.08,.15,3.45,.15,.15,.15,trang,0,1);for(const x of [-.08,.07])L.mem(1.08+x,.17,3.33,.045,.04,.02,sat);
+ });
+ them('bong_ro_thpt','Sân bóng rổ',['sân bóng rổ','sân rổ','sân bóng rổ trường'],'BÓNG RỔ',L=>{
+  datNen(L,'#3f9a9a',12,-2,16,12);sanTheThao(L);
+  L.hop(-1.32,.01,3.8,1.32,.02,8,'#dc7651');L.hop(-3.4,.02,8,3.4,.03,8.06,trang);
+  for(const x of [-1.32,1.32])L.hop(x,.021,3.8,x+.05,.025,8,trang);
+  for(let i=0;i<48;i++){const p=a=>[1.32*Math.cos(a),.032,3.8+1.32*Math.sin(a)];L.ong(p(i*Math.PI/24),p((i+1)*Math.PI/24),.024,.024,trang)}
+  L.hop(-.09,0,8,.09,3.45,8.2,sat);L.hop(-.98,2.75,7.81,.98,3.98,8,trang);
+  L.hop(-.4,2.87,7.78,.4,3.47,7.8,'#d54127');L.hop(-.35,2.92,7.76,.35,3.42,7.78,trang);
+  for(let i=0;i<24;i++){const p=a=>[.32*Math.cos(a),2.99,7.43+.32*Math.sin(a)],v=p(i*Math.PI/12);L.ong(v,p((i+1)*Math.PI/12),.026,.026,'#ed4924');if(i%2===0)L.ong(v,[v[0]*.63,2.56,7.43+(v[2]-7.43)*.63],.012,.012,trang)}
+  L.mem(-1,.16,3.83,.16,.16,.16,'#f87b27',0,1);
+ });
+ them('nha_xe_thpt','Nhà xe học sinh',['nhà xe','nhà xe học sinh','bãi xe trường','chỗ để xe'],'NHÀ XE HỌC SINH',L=>{
+  datNen(L,'#a6aaa8',10,-2,14,12);truong(L,12,2);
+  for(const x of [-5,-1.75,1.75,5])for(const z of [4,8])L.hop(x-.07,0,z,x+.07,2.86,z+.14,sat);
+  L.hop(-5.3,2.77,3.65,5.3,2.93,8.45,'#30758f');bienTen(L,0,2.32,3.98,2.65);
+  for(const z of [5,6.4,7.8])for(const x of [-3.45,-1.31,1.31,3.45])xeMay(L,x,z,['#da5846','#66bcca','#fff0d1','#454868'][Math.floor(z+(x+4)*2)%4],.98,x<0?1:-1);
+  xeMay(L,0,7.8,'#b73346',.96,1);
+ });
+ them('giam_thi','Phòng giám thị',['phòng giám thị','phòng thầy giám thị','phòng cô giám thị'],'PHÒNG GIÁM THỊ',L=>{
+  phongHop(L,{x:3,z:5,t:'#fff0d2',s:'#c78758'});bienTen(L,0,2.18,4.92,2.25);
+  ban(L,0,4,2.27,.82,.84,'#915236');L.hop(-1.1,.16,3.62,1.1,.79,3.67,'#824a32',3);
+  ghe(L,0,4.6,{c:sat,h:.52});chauCay(L,1.55,3.87,1.5);
+  for(let i=0;i<5;i++)L.hop(-.99,.84+i*.04,3.87,-.49,.876+i*.04,4.2,i%2?trang:'#b33d39');
+  L.hop(.25,1,4,.98,1.44,4.07,'#293344');L.hop(.56,.84,4,.65,1.05,4.06,sat);
+  for(const x of [-2.05,2.05]){
+   L.hop(x-.49,0,4.45,x+.49,2.25,4.9,'#905639',3);
+   for(let j=0;j<5;j++)for(let i=0;i<7;i++){
+    const X=x-.43+i*.125,y=.09+j*.43;
+    L.hop(X,y,4.39,X+.116,y+.34,4.52,[xanh,kem,'#985042',sat][(i+j)%4]);L.hop(X+.02,y+.23,4.38,X+.1,y+.29,4.39,trang);
+   }
+  }
+ },false,'#932f30');
+ them('mai_truong','Sân thượng trường',['sân thượng','sân thượng trường','sân thượng trường học'],'THPT Lốp Trưởng',L=>{
+  datNen(L,'#cec6b8',8,-2,6,12);
+  L.hop(-8,0,5.8,8,.44,6,kem);
+  for(let i=-25;i<=25;i++)L.hop(i*.3,.4,5.85,i*.3+.035,1.48,5.9,xanh);
+  for(const y of [.46,1.43])L.hop(-8,y,5.81,8,y+.08,5.95,xanh);
+  const R=sr(31);
+  for(let i=-6;i<=6;i++){
+   const x=i*2.8,z=13+R()*7,h=.4+R()*4;
+   L.hop(x-1.3,-8,z,x+1.3,h,z+3,['#ccaca0','#a0baca','#e7cba5'][Math.abs(i)%3]);
+   for(let y=h-.79;y>-4;y-=1)for(const dx of [-.93,-.26,.42])L.hop(x+dx,y,z-.04,x+dx+.48,y+.55,z,'#66839b');
+   L.hop(x-.8,h,z+.3,x+.3,h+.51,z+1,'#d3c6bc');
+  }
+  for(const x of [-1.7,1.7])chauCay(L,x,4.8,1.4);
+ });
+ KHO.mai_truong.buoi=['chieu','sang'];
+}
