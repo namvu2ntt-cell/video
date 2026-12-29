@@ -49,6 +49,10 @@ function veSanPham(g,sp,u){
  g.shadowColor='#16383244';g.shadowBlur=38;g.shadowOffsetY=24;
  g.drawImage(im,(W-w)/2,1220-h/2,w,h);g.restore();
 }
+// V2.1.1: only CẬN may consume image metadata. Keep caption spelling intact.
+function docThuongHieu(s){
+ return s.replace(/\bHALFSUN\b/gi,'Háp sân');
+}
 function docKB(s,o={}){
  s=s.normalize('NFC').replace(/^([^:\n]{1,60}:)(.+)$/gm,(_,label,body)=>label+body.replace(/\*\*([^*]+)\*\*/g,'*$1*')).replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={style:o.style||'classic',thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
  s=V_.con;kb.bao.push(...V_.loi);const bd=s.search(/^\s*BÀI ĐĂNG\s*:/im);if(bd>=0){kb.bai=s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i,'').trim();s=s.slice(0,bd);}
@@ -60,7 +64,11 @@ function docKB(s,o={}){
  const lay=t=>{t=t.replace(/[“”"]/g,'').trim();const k=Object.keys(vai).find(x=>bo(x)===bo(t));if(k)return k;let m=timVai(t);const Ng=timNghe(t);if(Ng&&(!m||Ng.d>=Math.max(0,...VAI[m].goi.filter(x=>coTu(bo(t),x)).map(x=>x.length)))){vai[t]=ghepVai(t,t).id;return t;}if(!m){bao(`chưa biết "${t}" là ai, tạm dùng Bạn nam. Thêm dòng VAI: ${t} = kiểu nhân vật`);m='ban_nam';}vai[t]=doiKieu(m,t);return t;};
  const tach=t=>t.split(/;|,(?![^(]*\))/).map(p=>p.match(/^\s*([^(]+?)\s*(?:\((.*)\))?\s*$/)).filter(Boolean).map(z=>{const g=docNgoac(z[2]);if(g.la.length)bao(`chưa có cử chỉ "${g.la.join(', ')}", bỏ qua`);return gan({ten:lay(z[1]),e:g.e,cu:g.cu},g);});
  const canh=()=>{if(!c){c={id:o.kieu==='cotich'?'lang_da':'phong_tro',ds:[],muc:[]};c.b=KHO[c.id].buoi[0];kb.canh.push(c);}return c;},them=x=>canh().muc.push(x);
- const noi=(x,l)=>{l=l.trim().replace(/^"(.*)"$/,'$1').trim();if(l.split(/\s+/).length>34)bao('câu dài quá, nên tách làm hai');x.i=kb.loi.length;const hien=l.replace(/\*/g,'');kb.loi.push({ai:x.ai||'ke',ke:x.k==='ke'?1:0,loi:hien.replace(/…|\.\.\./g,',').replace(/^\s*,/,'').trim(),hien});x.hien=hien;x.nhan=nhanTu(l);them(x);};
+ const noi=(x,l)=>{
+  const clean=l.replace(/\[?\bsp_[a-z0-9]+(?:_\d+)?\]?/gi,'').replace(/[ \t]{2,}/g,' ').trim();
+  if(clean!==l.trim() && /sp_/i.test(l))bao('Đã bỏ mã ảnh khỏi lời thoại. Gắn ảnh ở dòng CẬN riêng.');
+  if(!clean)return;
+  l=clean.replace(/^"(.*)"$/,'$1').trim();if(l.split(/\s+/).length>34)bao('câu dài quá, nên tách làm hai');x.i=kb.loi.length;const hien=l.replace(/\*/g,'');kb.loi.push({ai:x.ai||'ke',ke:x.k==='ke'?1:0,loi:docThuongHieu(hien).replace(/…|\.\.\./g,',').replace(/^\s*,/,'').trim(),hien});x.hien=hien;x.nhan=nhanTu(l);them(x);};
  const D=s.split(/\r?\n/);for(n=0;n<D.length;n++){let l=D[n].trim().replace(/^(?:[-•–]\s+|\d+[.)]\s+)/,''),m;if(!l||l.startsWith('#')||/^[-=_*]{3,}$/.test(l))continue;
   if(m=l.match(/^TÊN(?: PHIM)?\s*:\s*(.+)/i))kb.ten=m[1].trim();
   else if(m=l.match(/^KIỂU\s*:\s*(.+)/i)){if(/người/i.test(m[1])&&/một|1/i.test(m[1]))kb.kieu='ke';}
@@ -83,7 +91,10 @@ function docKB(s,o={}){
    const id=tag?.[1]||(/^tuýp gel tẩy tế bào chết$/i.test(label)?gelMacDinh:null);
    if(id)them({k:'sanPham',sp:{id,size:tag?Math.max(60,Math.min(115,+tag[2])):100}});
    else if(DO_VAT.ma(label))them({k:'hinhCan',hinh:DO_VAT.ma(label)});
-   else bao('Chọn ảnh cho dòng CẬN trong mục Ảnh sản phẩm: '+label);
+   else {
+    (kb.thieuAnh??=[]).push(label||'Chưa đặt tên');
+    bao('Chọn ảnh cho dòng CẬN trong mục Ảnh sản phẩm: '+label);
+   }
   }
   else if(m=l.match(/^(?:CHỮ|DẤU)\s*:\s*(.+)/i))them({k:'chu',s:m[1]});else if(m=l.match(/^XOÁY\s*:\s*(.+)/i))them({k:'xoay',s:m[1]});
   else if(m=l.match(/^KẾT\s*:\s*(.+)/i))them({k:'ket',s:m[1].split('|').map(x=>x.trim()).filter(Boolean)});
