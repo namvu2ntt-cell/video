@@ -134,7 +134,7 @@ const RONG=1080;
 function choDung(S,n){const thu=S.thu||[0,0,3],[,X,Z]=thu,V=(S.vat||[]).filter(([a,b])=>b[1]>.12&&a[1]<1.5&&(b[0]-a[0])<5),cz=(S.cam&&S.cam.z)??-1,f=(S.cam&&S.cam.f)||1330;const dung_=(x,z,r=.24)=>{let p=0;for(const[a,b]of V){const dx=Math.max(a[0]-x,0,x-b[0]),dz=Math.max(a[2]-z,0,z-b[2]),q=Math.hypot(dx,dz);if(q<r)p+=6+(r-q)*20;}for(const[a,b]of V)if(b[1]>.75&&b[2]<z&&a[2]>cz+.5){const k=(z-cz)/((a[2]+b[2])/2-cz),l=cz===0?0:0,x0=a[0]*k,x1=b[0]*k;if(x>x0-.12&&x<x1+.12)p+=5;}return p;};
  const kc=n===1?0:n===2?1.02:n===3?.86:.74;let best=null;for(let cx=-1;cx<=1.01;cx+=.1)for(let dz=-.5;dz<=.51;dz+=.1){const P=[];let c=Math.abs(cx-(n===1?X:X*.4))*1.3+Math.abs(dz)*1.2;for(let i=0;i<n;i++){const x=cx+(i-(n-1)/2)*kc,z0=Z+dz+(n>2&&i===1?.22:0);let b=null;for(const e of[0,.2,-.2,.4]){const q=dung_(x,z0+e)+Math.abs(e)*2;if(!b||q<b[0])b=[q,z0+e];}const ria=(b[1]-cz)*W/2/f*.98-.36;if(Math.abs(x)>ria)c+=(Math.abs(x)-ria)*14;c+=b[0];P.push({x,z:b[1]});}if(!best||c<best[0])best=[c,P];}
  // khoảng đi ngang được
- return best[1].map(p=>{const di_=s=>{let d=0;while(d<1.5&&dung_(p.x+s*(d+.1),p.z,.2)<.5)d+=.1;return p.x+s*d;};const ria=(p.z-cz)*W/2/f*.9-.30;return{...p,tr:Math.min(p.x,Math.max(-ria,di_(-1))),ph:Math.max(p.x,Math.min(ria,di_(1)))};});}
+ return best[1].map(p=>{const di_=s=>{let d=0;while(d<1.5&&dung_(p.x+s*(d+.1),p.z,.2)<.5)d+=.1;return p.x+s*d;};const ria=(p.z-cz)*W/2/f*.9-.30;const trai=di_(-1),phai=di_(1);return{...p,trai,phai,tr:Math.min(p.x,Math.max(-ria,trai)),ph:Math.max(p.x,Math.min(ria,phai))};});}
 const CANH_={};function layCanh(id,b){const k=id+':'+b;if(CANH_[k]){CANH_[k].dung_=performance.now();return CANH_[k];}const L=Object.entries(CANH_);if(L.length>=3){const[x,S]=L.sort((a,b)=>a[1].dung_-b[1].dung_)[0],g=S.P.g;for(const q of[S.P.tC,S.P.tN,S.P.tA])g.deleteTexture(q);g.deleteFramebuffer(S.P.fb);g.deleteVertexArray(S.P.vao);g.deleteProgram(S.P.p);g.deleteProgram(S.P.e);delete CANH_[x];}const S=moCanh(id,b);S.dung_=performance.now();return CANH_[k]=S;}
 const hopCanh={};function choCua(id,n){const k=id+n;if(hopCanh[k])return hopCanh[k];const D=KHO[id];let L;if(D.luoi)L=D.luoi();else{L=new Luoi();if(!L_||!L_.hoa){L_=L_||{};L_.hoa=L_.hoa||(R=>[...Array(34)].map(()=>[R(),R(),R(),R()]))(sr(77));}D.dung(L,D.buoi[0]);}return hopCanh[k]=choDung({...D,vat:L.b},n);}
 // Chỉ đánh dấu trong phụ đề, giữ lời đọc và phân tích hành động ở dạng văn bản thuần.
@@ -230,7 +230,10 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
     if(c.muc[i+1]?.i===undefined){shot(t,t+2,x.sp?{k:'sanPham',sp:x.sp}:{k:'hinh',hinh:x.hinh});t+=2;}
     return;
    }
-   if(x.k==='lam'){if(!ke){if(!P[x.ten]){them(x.ten);}cu(x.ten,t+(x.cung?.15:0),{...LAY(x),e:x.e,cu:x.cu});const y=choThoai(x,i),dv=(x.cu||[]).some(k=>k==='đi'||k==='chạy');if(dv)diChuyen(P[x.ten],t,2.2,x.cu.includes('chạy'),am);if((x.cu||[]).includes('ôm')&&P[x.ten].cho){const b=Object.values(P).find(p=>p.ten!==x.ten&&p.cho&&p.hien.length&&p.ben===P[x.ten].ben);if(b){const p=P[x.ten],s=p.cho.x<b.cho.x?-1:1;p.di.push({t,d:.9,x0:p.cho.x,x1:b.cho.x+s*.56});p.huong=s*1.15;b.huong=-s*.8;b.ev.push({t:t+.5,cu:['ôm']});}}if((x.cu||[]).includes('tát'))am(t+.2,'dau',1.2);if(!y||(x.cu||[]).includes('tát')){const e=x.cung?.9:1.3;shot(t,t+e,{k:(x.cu||[]).some(k=>['nhảy mừng','giơ tay','quỳ','đi','chạy'].includes(k))?'rong':'can',ai:[x.ten]});t+=e;}else if(c.muc[i-1]===undefined||c.muc[i-1].k!=='lam'){if(dv||(x.cu||[]).length&&i===0){shot(t,t+1.0,{k:'rong'});t+=1.0;dem++;}}}else lam.push(x);return;}
+   if(x.k==='lam'){if(!ke){if(!P[x.ten]){them(x.ten);}cu(x.ten,t+(x.cung?.15:0),{...LAY(x),e:x.e,cu:x.cu});const y=choThoai(x,i),dv=(x.cu||[]).some(k=>k==='đi'||k==='chạy');if(dv){
+    const p=P[x.ten],khac=co_().filter(a=>a!==p&&a.cho&&a.ben===p.ben);
+    diThoai(p,t,x.cu.includes('chạy'),am,khac,i===0);
+   }if((x.cu||[]).includes('ôm')&&P[x.ten].cho){const b=Object.values(P).find(p=>p.ten!==x.ten&&p.cho&&p.hien.length&&p.ben===P[x.ten].ben);if(b){const p=P[x.ten],s=p.cho.x<b.cho.x?-1:1;p.di.push({t,d:.9,x0:p.cho.x,x1:b.cho.x+s*.56});p.huong=s*1.15;b.huong=-s*.8;b.ev.push({t:t+.5,cu:['ôm']});}}if((x.cu||[]).includes('tát'))am(t+.2,'dau',1.2);if(!y||(x.cu||[]).includes('tát')){const e=x.cung?.9:1.3;shot(t,t+e,{k:(x.cu||[]).some(k=>['nhảy mừng','giơ tay','quỳ','đi','chạy'].includes(k))?'rong':'can',ai:[x.ten]});t+=e;}else if(c.muc[i-1]===undefined||c.muc[i-1].k!=='lam'){if(dv||(x.cu||[]).length&&i===0){shot(t,t+1.0,{k:'rong'});t+=1.0;dem++;}}}else lam.push(x);return;}
    if(x.k==='vao'){if(P[x.ten]){const p=P[x.ten],s=p.cho.x<0?-1:1;p.hien.push([t,1e9]);p.di.push({t,d:1.7,x0:p.cho.x+s*1.9,x1:p.cho.x});cu(x.ten,t+1.5,{...LAY(x),e:x.e,cu:x.cu});for(let k=0;k<4;k++)am(t+.2+k*.4,'buoc',.7);const e=choThoai(x,i)?1.5:1.9;shot(t,t+e,{k:'rong'});t+=e;dem++;}return;}
    if(x.k==='ra'){if(P[x.ten]){const p=P[x.ten],s=p.cho.x<0?-1:1;p.di.push({t,d:1.9,x0:p.cho.x,x1:p.cho.x+s*2.1});p.hien[p.hien.length-1][1]=t+1.9;shot(t,t+1.7,{k:'rong'});t+=1.7;}return;}
    if(x.k==='bang'){bang=x;x.t=t;am(t,'giay',1);return;}if(x.k==='hang'){x.b.hien=x.b.hien||[];x.b.hien[x.j]=t+.1;am(t+.1,'tach',.8);const y=c.muc[i+1];if(!y||y.i===undefined&&y.k!=='hang'){shot(t,t+1.1,{k:'bang',b:x.b});t+=1.1;}return;}
@@ -269,6 +272,34 @@ function dungKB(kb,dai){KB_=kb;const kinh={},non={};const tl={canh:[],shots:[],n
   tl.canh.push({noi:c.noi,noiSau:(kb.canh[ci+1]||{}).noi,t0,t1:t,id:c.id,b:c.b,hai:haiNoi&&{id:haiNoi.id,b:KHO[haiNoi.id].buoi[0]},P,amb:c.b==='dem'&&AMB[gocCanh(c.id)]==='que'?'dem':AMB[gocCanh(c.id)]||(D.ngoaiTroi?c.b==='dem'?'dem':'que':'phong')});});
  tl.shots=chiaGocDai(tl);
  tl.shots.forEach((s,i)=>{s.i=i;s.co=s.k==='ket'?'chu':s.k;s.x0=s.k!=='rong'&&s.k!=='xoay'?0:(i%2?-1:1);});tl.T=Math.round(t*1000)/1000;return TL_=tl;}
+// Lối đi hội thoại: mỗi người giữ một khoảng riêng, kể cả khi cùng bước.
+function diThoai(p,t,chay,am,khac,moCanh){
+ if(!p?.cho)return;
+ const q=p.cho, van=dien_(p,t).van;
+ let a=van?van(t).x:q.x,b=q.x;
+ const speed=chay?1.35:.72, gap=.78;
+ let lo=q.tr,hi=q.ph;
+ for(const ban of khac){
+  const x=ban.cho.x;
+  if(x>q.x)hi=Math.min(hi,(q.x+x-gap)/2);
+  else lo=Math.max(lo,(q.x+x+gap)/2);
+ }
+ // Ở rìa nhóm, bước từ ngoài vào đúng chỗ, dừng trước lượt thoại.
+ if(moCanh&&khac.length&&khac.every(o=>o.cho.x>q.x))
+  a=Math.max(q.trai??lo,b-speed*.88);
+ else if(moCanh&&khac.length&&khac.every(o=>o.cho.x<q.x))
+  a=Math.min(q.phai??hi,b+speed*.88);
+ else{
+  const xa=hi-a>a-lo?hi:lo;
+  b=a+kep(xa-a,-speed*1.75,speed*1.75);
+ }
+ const L=Math.abs(b-a);
+ if(L<.12)return;
+ const d=L/speed;
+ p.di.push({t,d,x0:a,x1:b,mai:1,chay,hoiThoai:true});
+ const buoc=chay?.435:.3335;
+ for(let i=0;(i+.4)*buoc<L;i++)am(t+(i+.4)*buoc/speed,'buoc',.6);
+}
 function diChuyen(p,t,d,chay,am,het,ng=[]){if(!p||!p.cho)return;const q={...p.cho};for(const x of ng){if(x>q.x)q.ph=Math.max(q.x,Math.min(q.ph,x-.6));else q.tr=Math.min(q.x,Math.max(q.tr,x+.6));}const v=chay?1.35:.72,L=Math.min(v*d,Math.max(.12,q.ph-q.tr)),phai=q.ph-q.x>=q.x-q.tr;let a=phai?Math.max(q.tr,q.x-L*.4):Math.min(q.ph,q.x+L*.4),b=phai?a+L:a-L;b=Math.max(q.tr,Math.min(q.ph,b));p.di.push({t,d,x0:a,x1:b,mai:1,chay,het});for(let k=0;k*.42<d;k++)am(t+k*(chay?.26:.42),'buoc',.6);}
 const viTri=(p,t)=>{const h=p.hien.find(([a,b,c])=>c&&a<=t+.001&&b>t);return h?h[2]:{cho:p.cho,huong:p.huong};};
 function dien_(p,t){const v=viTri(p,t),q={x:v.cho.x,z:v.cho.z,yaw:v.huong,vai:p.vai,s:p.s,ev:p.ev};
@@ -278,11 +309,18 @@ function dien_(p,t){const v=viTri(p,t),q={x:v.cho.x,z:v.cho.z,yaw:v.huong,vai:p.
 const LEN={khoc:'buon'};
 function matCua(p,t,noi_,deo){let e='n',t0=-9;for(const[a,x]of p.mat){if(a>t)break;if(x!==e){e=x;t0=a;}}const R=sr(p.s*7+3),L=[];let x=R()*2;while(x<t+1){L.push(x);x+=1.9+R()*2.6;}const nh=Math.max(chop(t,L.slice(-4)),t0>0?chop(t,[t0]):0),kh=e==='khoc';return matVai(p.vai,LEN[e]||e,{...(deo?{kinh:deo>0?1:0}:{}),nham:kh?Math.max(nh,.25):nh,m:noi_>.04?Math.min(1,noi_*1.05):undefined,nx:.22*nhe(t*.5,p.s+11)-(p.nhin||0),ny:e==='buon'||kh?.35:.1*nhe(t*.4,p.s+13),may:e==='buon'||kh?.5+.4*nhe(t*.6,p.s):e==='n'?.25*Math.max(0,nhe(t*.7,p.s+1)):0,le:kh?kep((t-t0)/1.5)*.85:undefined});}
 const BALO=new Set(['san_bay','cong_truong','ga_tau','pho_dem']);
-function mayQuay(s,c,D,P,t){const k=mem((t-s.t0)/Math.max(.8,s.t1-s.t0)),goc={x:0,y:1.35,z:-1,f:1330,hor:930,...(D.cam||{})};const dau=p=>{const q_=dien_(p,s.t0+.05),v=q_.van?q_.van(s.k==='rong'?t:s.t1):q_;let g=0;for(const e of p.ev){if(e.t>s.t1-.2)break;g=e.cu.includes('quỳ')?.31:e.cu.includes('ngồi')?.24:0;}return{x:v.x,z:v.z,y:(1.50-g)*((VAI[p.vai]||{}).sc||1)};};
- if(s.k==='rong'||!P.length){const h=P.map(dau),mx=h.length?h.reduce((a,b)=>a+b.x,0)/h.length:0;return{...goc,x:goc.x+mx*.35*(.6+.4*k)+s.x0*(P.length===2?.22:.10)*(k-.5),z:goc.z+.16+.40*k,f:goc.f};}
+function mayQuay(s,c,D,P,t){const k=mem((t-s.t0)/Math.max(.8,s.t1-s.t0)),goc={x:0,y:1.35,z:-1,f:1330,hor:930,...(D.cam||{})};const dau=p=>{const q_=dien_(p,t),v=q_.van?q_.van(t):q_;let g=0;for(const e of p.ev){if(e.t>s.t1-.2)break;g=e.cu.includes('quỳ')?.31:e.cu.includes('ngồi')?.24:0;}return{x:v.x,z:v.z,y:(1.50-g)*((VAI[p.vai]||{}).sc||1)};};
+ if(s.k==='rong'||!P.length){const h=P.map(dau),mx=h.length?h.reduce((a,b)=>a+b.x,0)/h.length:0;const x=goc.x+mx*.35*(.6+.4*k)+s.x0*(P.length===2?.22:.10)*(k-.5);
+  let z=goc.z+.16+.40*k;
+  // Dành khoảng trống cho cả vai và bàn tay ở biên khung dọc.
+  if(P.some(p=>p.di.some(a=>a.hoiThoai&&a.t<s.t1&&a.t+a.d>s.t0))){
+   for(const a of h)z=Math.min(z,a.z-(Math.abs(a.x-x)+.38)*goc.f/(W*.46));
+  }
+  return{...goc,x,z,f:goc.f};}
  const N=(s.ai?P.filter(p=>s.ai.includes(p.ten)):P);let H_=(N.length?N:P).map(dau);if(s.k==='nhom'&&H_.length<2)H_=P.map(dau);const xa=Math.min(...H_.map(h=>h.x)),xb=Math.max(...H_.map(h=>h.x)),x=(xa+xb)/2,z=H_.reduce((a,b)=>a+b.z,0)/H_.length,y=Math.max(...H_.map(h=>h.y)),yy=H_.reduce((a,b)=>a+b.y,0)/H_.length;
  let f,sc_,Y;if(s.k==='can'&&H_.length===1){f=2150;sc_=960;Y=790;}else if(s.k==='trung'&&H_.length===1){f=1720;sc_=640;Y=700;}else{f=1560;sc_=Math.min(640,W/(xb-xa+.98));Y=740;}
- const dz=f/sc_,cy=1.28,hor=Y+(yy-cy)*sc_,lech=s.k==='can'?.07*(x>0?1:-1):0;return{x:x-lech*0,y:cy,z:z-dz,f,hor,tinh:1};}
+ const dz=f/sc_,cy=1.28,hor=Y+(yy-cy)*sc_;const theo=P.some(p=>p.di.some(a=>a.t<s.t1&&a.t+a.d>s.t0));
+ return{x,y:cy,z:z-dz,f,hor,tinh:!theo};}
 const hopDen=(g,a)=>{if(a<=0)return;g.save();g.globalAlpha=Math.min(1,a);g.fillStyle='#0b0616';g.fillRect(0,0,W,H);g.restore();};
 // V1: tính từ thời gian tuyệt đối để các phần render độc lập cho cùng kết quả.
 function chiaGocDai(tl){
@@ -316,10 +354,12 @@ function nhipDien(s,P,p,t,q){
  const phu=p!==chinh;
  const ban=phu?chinh:P.find(a=>a!==p);
  const ben=ban?Math.sign(q.x-viTri(ban,t).cho.x):((p.s%2)?1:-1);
- const tre=phu?.32+.08*(P.indexOf(p)%3):.03;
+ const tre=phu?.24+.09*(P.indexOf(p)%3):.03;
  const x=u-tre;
  const nhan=(a,r,h,f)=>mem((x-a)/r)*mem((a+r+h+f-x)/f);
- const quay=fade*nhan(0,.36,.62,.55);
+ // Cuối câu dài, nhìn lại người đối diện.
+ const fin=len>2.25?fade*nhan(len-tre-1.05,.25,.24,.48):0;
+ const quay=fade*nhan(0,.36,.62,.55)+.55*fin;
  const gat=fade*(nhan(.22,.18,.04,.26)+.6*nhan(1.38,.21,.06,.29));
  const nhac=fade*nhan(.08,.36,.46,.48);
  d.dau[0]+=(phu?.16:.085)*gat-.045*quay;
@@ -327,7 +367,9 @@ function nhipDien(s,P,p,t,q){
  d.dau[2]+=ben*(phu?.08:-.055)*nhac;
  d.than[0]+=(phu?.065:.035)*nhac;
  d.than[1]+=ben*.075*quay;
- d.hx+=ben*.023*nhac;
+ d.hx+=ben*(.023*nhac-.014*fin);
+ d.dau[0]+=(phu?.09:.045)*fin;
+ d.dau[2]-=ben*.07*fin;
  // Người nói giữ tayNoi, nhấn vai và cổ tay theo nhịp thoại.
  if(noi===p||ev?.cu.includes('nói')){
   const w=.022*gat+.012*nhac;
@@ -343,6 +385,11 @@ function nhipDien(s,P,p,t,q){
   // Lời dẫn: lần lượt mở tay và đáp lại, không giả khẩu hình.
   const w=fade*nhan(phu?.62:.04,.38,.37,.45);
   const side=ben>0?'P':'T',a=d['ik'+side];
+  if(!phu&&fin>0){
+   const khac=side==='P'?'T':'P';
+   const dich2=[-ben*.21,.30,.32,-ben*.82,-.5,-.2];
+   d['ik'+khac]=d['ik'+khac].map((v,i)=>tr(v,dich2[i],fin));
+  }
   const dich=[ben*.235,phu?.26:.38,.32,ben*.88,-.53,-.15];
   d['ik'+side]=a.map((v,i)=>tr(v,dich[i],w));
   d['vai'+side]=[.025*w,.018*w];
