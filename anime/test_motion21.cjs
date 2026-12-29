@@ -26,6 +26,28 @@ function test(){
   assert.equal(run(scene+'Linh: '+t).inserts21,undefined);
  const product=run(scene+'CẬN: Tai nghe [sp_1234567890abcdef1111_100]\nLinh: Tai nghe hết pin rồi!');
  assert.equal(product.shots[0].k,'sanPham');assert.equal(product.inserts21,undefined);
+ // V2.1.1: product commands, accidental metadata and context.
+ for(const t of ['Cắm vào là dùng, thức xuyên đêm cũng chẳng lo tai nghe hết pin!',
+  'Tai nghe có dây không bao giờ hết pin.', 'Khỏi lo điện thoại bị hết pin.']){
+  const neg=run(scene+'Linh: '+t);
+  assert.equal(neg.inserts21,undefined);
+  assert(!neg.shots.some(s=>s.beat21==='shock'));
+ }
+ assert.equal(run(scene+'Khánh: Tai nghe Bluetooth hết pin rồi!').inserts21[0].kind,'battery');
+ const tag='[sp_0123456789abcdef1234_115]',label='CẬN: Tai nghe HALFSUN';
+ const missing=docKB(scene+label+'\nKỂ: Đây là tai nghe.');
+ assert.deepEqual(missing.thieuAnh,['Tai nghe HALFSUN']);
+ const demo=['KỂ: Tai nghe có dây HALFSUN.','KỂ: Có micro.','Khánh: Chẳng lo tai nghe hết pin!'];
+ const parsed=docKB(scene+demo.map(t=>label+' '+tag+'\n'+t).join('\n'),{style:'auto'});
+ assert.equal(parsed.loi.length,3);
+ assert.equal(parsed.loi[0].hien,'Tai nghe có dây HALFSUN.');
+ assert.equal(parsed.loi[0].loi,'Tai nghe có dây Háp sân.');
+ const shots=dungKB(parsed,[4,3,3]).shots;
+ assert.equal(shots.filter(s=>s.k==='sanPham'&&s.sp.size===115).length,3);
+ const stray=docKB(scene+'KỂ: Đây là tai nghe. '+tag+'\nKhánh: '+tag);
+ assert.equal(stray.loi.length,1);
+ assert.equal(stray.loi[0].loi,'Đây là tai nghe.');
+ assert.equal(stray.loi[0].hien,'Đây là tai nghe.');
  ENV_=Array(800).fill(.7);
  assert.equal(Director21.mouth(.4,[0,1],0),0);
  assert.equal(Director21.mouth(1,[0,1],1),0);
