@@ -187,7 +187,9 @@ const Director21=(()=>{
    if(scene!==ci||v>until)context='';
    scene=ci;
    if(!text||c.hai)continue;
-   const shock=cue(text,bad),flirt=cue(text,sweet);
+   // Ignore assurances, but keep a real failure in another clause.
+   const events=text.replace(/(?:không|chưa|chẳng|khỏi|đừng|chả)(?: (?:cần|còn|phải|bao giờ|bị|lo|sợ|về|chuyện|việc)){0,6}(?: (?:tai nghe|điện thoại|máy tính|máy))?(?: bị)? hết pin/gu,'');
+   const shock=cue(events,bad),flirt=cue(text,sweet);
    if(shock||flirt){context=shock?'shock':'shy';until=end+3}
    const shots=tl.shots.filter(s=>s.ci===ci&&s.t1>v+.001&&s.t0<end-.001);
    if(!shots.length||shots.some(s=>s.chu||s.sut15||s.hands20||!['trung','can','nhom','rong'].includes(s.k)))continue;
@@ -232,8 +234,8 @@ const Director21=(()=>{
    }
    // Insert without extending speech, subtitles or total duration.
    const glass=cue(text,/(?:sút|đá) (?:quả |trái )?bóng[^.!?]{0,30}vỡ (?:cửa )?kính (?:xe|ô tô)/u);
-   const battery=cue(text,/(?:tai nghe|điện thoại|máy tính)[^.!?]{0,24}hết pin|^hết pin(?: rồi)?[!?,.]/u);
-   if((glass||battery)&&v>=nextInsert&&d>=1.45&&!/không (?:làm )?vỡ|chưa (?:bị )?vỡ|(?:không|chưa|khỏi) (?:lo )?hết pin/u.test(text)){
+   const battery=cue(events,/(?:tai nghe|điện thoại|máy tính)[^.!?]{0,24}hết pin|^hết pin(?: rồi)?[!?,.]/u);
+   if((glass||battery)&&v>=nextInsert&&d>=1.45&&!/không (?:làm )?vỡ|chưa (?:bị )?vỡ/u.test(text)){
     const kind=glass?'glass':'battery',len=Math.min(glass?1.55:1.08,d-.5);
     const hit=mocTu15(text,text.indexOf(glass?'vỡ':'hết pin'),l);
     const start=Math.max(v,Math.min(end-len-.4,hit-len*.47));
