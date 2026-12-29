@@ -58,6 +58,13 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div class="hang mo3"><a class="nut nho" href="https://chatgpt.com/" target=_blank rel=noopener>Mở ChatGPT</a><a class="nut nho" href="https://gemini.google.com/app" target=_blank rel=noopener>Gemini</a><a class="nut nho" href="https://claude.ai/new" target=_blank rel=noopener>Claude</a></div></section>
 <section data-b=2 id=sec2><h2>Dán kịch bản</h2><p>Dán kịch bản AI viết, kịch bản cũ, hoặc cả một truyện viết thường cũng được. Truyện viết thường thì máy tự chọn cảnh. Đồ vật, bối cảnh hay nhân vật nào chưa có, máy tự vẽ thêm.</p>
 <div class=hang style="margin-bottom:8px"><button id=dan class=chinh>Dán</button><button id=xoa>Xóa hết</button><button id=mau>Kịch bản mẫu</button></div>
+<details id=lopMau style="margin:12px 0;padding:12px;border:1px solid #dbcda9;border-radius:14px;background:#fffdf7">
+<summary style="cursor:pointer;font-weight:800">Tạo hình nhân vật · THPT Lốp Trưởng</summary>
+<p>Chọn mẫu và nhập đúng tên trong lời thoại. Mỗi lần áp dụng chỉ đổi một vai trong kịch bản ở bước 2.</p>
+<label>Mẫu học sinh<select id=lopChon></select></label>
+<label style="display:block;margin:10px 0">Tên nhân vật<input id=lopTen type=text maxlength=30 style="width:100%" placeholder="Ví dụ Huy"></label>
+<p id=lopTa></p><div class=hang><button type=button id=lopThem class=chinh>Áp dụng vào kịch bản</button><button type=button id=lopLui disabled>Hoàn tác</button></div>
+<p id=lopBao role=status></p></details>
 <textarea id=kb spellcheck=false aria-label="Kịch bản" placeholder="Dán kịch bản hoặc truyện vào đây"></textarea><div id=dem></div><div id=tuve hidden></div><ul id=bao></ul><button id=suabao class=rong hidden style="margin-top:10px">Chép các lỗi này cho AI sửa</button><button class="toi rong to chidt" id=sang3 style="margin-top:14px">Xem thử hình</button></section>
 <section data-b=2 id=seckho><details id=kho><summary>Cảnh, nhân vật, cử chỉ đang có</summary><p>Bấm để chèn vào chỗ con trỏ trong kịch bản.</p><div id=khoc></div></details></section>
 </div><div class=cot>
@@ -426,6 +433,48 @@ el('spApply').onclick=async()=>{
  box.value=nho(draft)||'';box.oninput=count;count();show();
  if(box.value||jobs.some(j=>!j.done&&!j.error))$('amMany').open=true;
  if(jobs.some(j=>!j.done&&!j.error))poll();
+})();
+;(()=>{
+ const samples=[["Huy", "bạn nam, sơ mi cà vạt trắng, quần xanh đậm, tóc chải đen, đeo kính"], ["Trang", "bạn nữ, sơ mi trắng, quần xanh đậm, tóc dài nâu"], ["Khánh", "bạn nam, áo thể thao xanh dương, quần đen, tóc xù nâu, da ngăm, giọng Thiện Minh"], ["Mai", "bạn nữ, áo khoác hồng, quần xanh đậm, tóc búi cao đen, giọng Ngọc Linh"]];
+ const labels=['Nam đeo kính · Sơ mi cà vạt','Nữ tóc dài · Sơ mi trắng','Nam tóc xù · Áo thể thao','Nữ búi cao · Áo khoác hồng'];
+ const sel=$('lopChon'),name=$('lopTen'),msg=$('lopBao'),kb=$('kb'),back=$('lopLui');
+ let undo=null,last='';
+ labels.forEach((label,i)=>sel.add(new Option(label,String(i))));
+ sel.onchange=()=>{
+  const [n,desc]=samples[+sel.value];
+  if(!name.value.trim()||name.value===last)name.value=n;
+  last=n;$('lopTa').textContent=desc;msg.textContent='';
+ };
+ sel.onchange();
+ function setScript(text){
+  kb.value=text;clearTimeout(hen);doclai();back.disabled=!undo;
+ }
+ $('lopThem').onclick=()=>{
+  const n=name.value.trim().normalize('NFC'),old=kb.value;
+  if(!/^[\p{L}\p{M}][\p{L}\p{M}0-9 .'-]{0,29}$/u.test(n)){msg.textContent='Nhập tên nhân vật, ví dụ Huy.';return}
+  const rows=old.split('\n'),title=/^\s*TÊN(?: PHIM)?\s*:/i;
+  if(rows.filter(x=>title.test(x)).length>1){msg.textContent='Hãy chỉnh từng phim rồi chép sang ô tạo nhiều video.';return}
+  const line='VAI: '+n+' = '+samples[+sel.value][1];
+  let found=false;
+  const keep=[];
+  for(const row of rows){
+   if(!/^\s*VAI\s*:/i.test(row)){keep.push(row);continue}
+   const parts=row.slice(row.indexOf(':')+1).split(';');
+   const left=parts.filter(part=>part.split('=')[0].trim().normalize('NFC').toLowerCase()!==n.toLowerCase());
+   if(parts.length===left.length)keep.push(row);
+   else{found=true;if(left.some(x=>x.trim()))keep.push('VAI: '+left.join(';').trim())}
+  }
+  if(found&&!confirm('Thay tạo hình hiện tại của '+n+' bằng mẫu đã chọn?'))return;
+  let pos=keep.findIndex(row=>row.trim()&&!/^\s*(?:TÊN(?: PHIM)?|NHẠC|KIỂU|VAI|KHUNG|NGƯỜI KỂ)\s*:/i.test(row));
+  if(pos<0)pos=keep.length;
+  keep.splice(pos,0,line);
+  const after=keep.join('\n');undo={old,after};setScript(after);
+  msg.textContent='Đã gán mẫu cho '+n+'. Dùng đúng tên này ở dòng CẢNH và lời thoại. Bấm Vẽ thử các cảnh ở bước 3 để xem.';
+ };
+ back.onclick=()=>{
+  if(!undo||kb.value!==undo.after){msg.textContent='Kịch bản đã thay đổi nên không thể hoàn tác tự động.';return}
+  const old=undo.old;undo=null;setScript(old);msg.textContent='Đã khôi phục kịch bản.';
+ };
 })();
 ;(async()=>{let s={},c=null;try{s=JSON.parse(nho('amweb')||'{}');c=JSON.parse(nho('amchuyen')||'null')}catch{}for(const[i,k]of[['ytuong','y'],['dai','dai'],['nhac','nhac'],['giongke','g']])if(s[k])$(i).value=s[k];if(!$('dai').value)$('dai').value=1;if(c){nho('amchuyen',null);s.kb=c.kb;s.che=c.che||'ke'}$('kb').value=s.kb||await layMau(s.che||'ke');datChe(s.che||'ke');dsphim();const j=nho('amjob');if(j)theo(j)})().catch(e=>noi(e.message))
 })()
