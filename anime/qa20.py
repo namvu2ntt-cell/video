@@ -9,7 +9,7 @@ with sync_playwright() as pl:
  dst=Image.new("RGB",(6*196,696))
  for j,t in enumerate(['nhìn tờ giấy, rồi anh xé lấy một nửa','nhúng áo vào thau nước xanh lè','đánh răng sáng tối','bật máy lạnh 18 độ ngủ cho mát','xịt thơm phòng','cọ giày bằng bàn chải']):
   print(p.evaluate("""t=>{const k=docKB('VAI: Tuấn = bạn nam\\nCẢNH: Phòng khách | Tuấn\\nKỂ: Tuấn '+t+'.',{style:'auto'});dungKB(k,[4]);ENV_=[.5];return [TL_.canh[0].P.Tuấn.props20,TL_.shots.map(a=>[a.k,a.style20])]}""",t),flush=True)
-  for i,u in enumerate([.29,.67]):
+  for i,u in enumerate([.29,.67] if j in [1,2,5] else [.53]):
    data=p.evaluate("""u=>{const a=TL_.canh[0].P.Tuấn.props20?.[0];veKB(a?a.start+(a.stop-a.start)*u:2);return G0.canvas.toDataURL('image/jpeg',.85).split(',')[1]}""",u)
    dst.paste(Image.open(io.BytesIO(base64.b64decode(data))).resize((196,348)),(j*196,i*348))
   dst.save('check2.jpg')
