@@ -1,0 +1,42 @@
+name: Anime V1 smoke test
+on:
+  push:
+    branches: [sonstudio/anime-motion-v1]
+    paths: ['.github/workflows/anime-motion-check.yml']
+permissions:
+  contents: read
+jobs:
+  sample:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: pip install playwright
+      - name: Render sample frames
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          import base64,shutil
+          s="""VAI: An = bạn nam, áo thể thao xanh dương, tóc nâu; Bình = nam, sơ mi trắng, kính
+          CẢNH: Sân bóng đá | An, Bình
+          KỂ: An vừa trở lại sân bóng. Hôm nay cả lớp đã hẹn nhau từ rất sớm.
+          Bình (ngạc nhiên): Cậu đến lâu chưa?
+          An (cười): Vừa tới!"""
+          with sync_playwright() as pw:
+              b=pw.chromium.launch(executable_path=shutil.which("google-chrome"),args=['--enable-unsafe-swiftshader','--use-angle=swiftshader','--allow-file-access-from-files'])
+              p=b.new_page()
+              p.goto(Path('anime/phim.html').resolve().as_uri())
+              p.evaluate('san()')
+              print(p.evaluate("""s=>{const k=docKB(s);dungKB(k,[4.55,1.25,.85]);ENV_=Array.from({length:600},(_,i)=>Math.abs(Math.sin(i*.21))*.8);return TL_.shots.map(s=>[s.k,s.t0,s.t1])}""",s))
+              data=p.evaluate("""()=>{const a=cvs(900,800),g=a.getContext('2d');[0,.6,1.5,2.95,3.6,4.7,5.25,5.95,6.4,7.2].forEach((t,i)=>g.drawImage(veKB(t),i%5*180,Math.floor(i/5)*400,180,320));return a.toDataURL('image/jpeg',.91)}""")
+              Path('frames.jpg').write_bytes(base64.b64decode(data.split(',')[1]))
+              b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames
+          path: frames.jpg
+          retention-days: 1
