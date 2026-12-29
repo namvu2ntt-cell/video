@@ -1,0 +1,68 @@
+name: Verify 2.1.2 frames
+on:
+  push:
+    branches: [sonstudio/qa-acting212]
+permissions:
+  contents: read
+jobs:
+  frames:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: |
+          node anime/test_motion20.cjs
+          node anime/test_motion21.cjs
+          node anime/test_acting212.cjs
+          python -m pip install playwright pillow
+      - name: Render test frames in Chrome
+        run: |
+          python - <<'PY'
+          from playwright.sync_api import sync_playwright
+          from pathlib import Path
+          from PIL import Image
+          import io,base64
+          page=Path('anime/phim.html').resolve()
+          script="""VAI: Tuấn = Bạn nam; Khánh = Bạn nam
+          CẢNH: phòng ngủ đêm | Tuấn
+          KỂ: Tuấn nằm trên giường xem phim.
+          KỂ: Đang xem phim thì tai nghe Bluetooth hết pin.
+          CẢNH: lớp học | Tuấn
+          KỂ: Tuấn ngồi học bài.
+          KỂ: Tuấn ngủ gật trên bàn.
+          KỂ: Tuấn đeo tai nghe.
+          KỂ: Tuấn quay đầu.
+          KỂ: Tuấn giật mình tỉnh dậy.
+          KỂ: Tuấn cầm sản phẩm.
+          KỂ: Tuấn chỉ tay vào tai nghe.
+          CẬN: Tai nghe [sp_8920d1e24fe645199c1e_115]
+          KỂ: Đây là tai nghe có dây."""
+          with sync_playwright() as pw:
+            b=pw.chromium.launch(channel='chrome',args=['--enable-unsafe-swiftshader','--allow-file-access-from-files','--use-angle=swiftshader'])
+            p=b.new_page()
+            p.on('pageerror',lambda e:print(e))
+            p.goto(page.as_uri())
+            p.evaluate("san()")
+            png='data:image/png;base64,'+base64.b64encode(Path('ke_chuyen/nen/sp_8920d1e24fe645199c1e.png').read_bytes()).decode()
+            shots=p.evaluate("""async ([s,img])=>{window.docAnhSP=async()=>img;const k=docKB(s,{style:'auto'});await napSanPham(k);const tl=dungKB(k,k.loi.map(()=>3));return tl.shots.map(r=>[r.act212?.key||r.k,r.t0,r.t1])}""",[script,png])
+            print(shots,flush=True)
+            assert set(['study','nap','bed','buds','turn','show','point','sanPham','startle'])<=set(k for k,a,b in shots)
+            results=[]
+            for k,a,end in shots:
+              if k in [i for i,x in results]:continue
+              data=p.evaluate("t=>veKB(t).toDataURL('image/jpeg',.9).split(',')[1]",(a+end)*.5)
+              im=Image.open(io.BytesIO(base64.b64decode(data)))
+              assert im.size==(1080,1920)
+              results.append((k,im.resize((216,384))))
+            board=Image.new('RGB',(648,384*((len(results)+2)//3)))
+            for i,(k,im) in enumerate(results):board.paste(im,(216*(i%3),384*(i//3)))
+            board.save('frames.jpg',quality=90)
+            b.close()
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: acting212
+          path: frames.jpg
+          retention-days: 1
