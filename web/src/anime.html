@@ -107,8 +107,9 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
     <div id="spStatus" role="status"></div>
 <details id="sonProduct" style="background:#fffdf6;color:#261f19;border:1px solid #ded4c3;border-radius:15px;padding:16px;margin:16px 0">
       <summary style="cursor:pointer;font-weight:800">Ảnh sản phẩm · Thay hình cận cảnh</summary>
-      <p>Dòng CẬN: tuýp gel tẩy tế bào chết tự dùng ảnh gel đã lưu. Chọn dòng CẬN để đổi ảnh. Nếu cảnh chưa có dòng CẬN, chọn thêm ảnh vào câu thoại đầu tiên.</p>
+      <p>Dòng CẬN: tuýp gel tẩy tế bào chết tự dùng ảnh gel đã lưu. Chọn dòng CẬN để đổi ảnh. Để chèn ảnh mới, chọn “Thêm trước” và xác nhận. Nút gỡ chỉ xóa dòng đang chọn.</p>
       <select id="spLine" aria-label="Chọn cảnh" style="width:100%"></select>
+      <button type="button" id="spRemove" class="nho" hidden></button>
       <p><label><input id="spAll" type="checkbox" checked style="width:auto"> Thay mọi dòng CẬN cùng tên</label></p>
       <label>Chọn ảnh từ máy <input id="spFile" type="file" accept="image/png,image/jpeg,image/webp" style="width:100%"></label>
       <p><label><input id="spWhite" type="checkbox" style="width:auto"> Xóa nền trắng sát viền (kiểm tra kỹ chai trắng)</label></p>
@@ -404,16 +405,36 @@ function change(text,t,id,size,all){
  }
  return rows.join('\n');
 }
-function refresh(){
- const old=list.value;list.dataset.script=current211();list.replaceChildren();
- for(const t of targets(current211()))list.add(new Option(t.text,t.i));
- if([...list.options].some(o=>o.value===old))list.value=old;
- if(!list.length)list.add(new Option('Thêm CẢNH và một câu thoại vào kịch bản',''));
- if(!old||![...list.options].some(o=>o.value===old)){
-  const first=targets(current211()).find(t=>t.name&&!t.text.endsWith('✓'));
-  if(first)list.value=String(first.i);
- }
+function refresh(prefer){
+ const script=current211(),items=targets(script),same=list.dataset.script===script;
+ const keep=prefer??(same?list.value:'');
+ list.dataset.script=script;list.replaceChildren();
+ const named=items.filter(t=>t.name),extra=items.filter(t=>!t.name);
+ const missing=named.find(t=>!t.text.endsWith('✓'));
+ const pick=items.find(t=>String(t.i)===keep)||missing||
+   named.find(t=>!/^Sản phẩm(?:\s+\[sp_|$)/i.test(t.name))||named[0];
+ if(!named.length)list.add(new Option(items.length?'Chọn cảnh để chèn ảnh mới':'Thêm CẢNH và một câu thoại vào kịch bản',''));
+ for(const t of [...named,...extra])list.add(new Option(t.text,t.i));
+ list.value=pick?String(pick.i):'';
+ updateRemove();
 }
+function updateRemove(){
+ const t=targets(current211()).find(t=>String(t.i)===list.value);
+ const remove=el('spRemove');
+ remove.hidden=!t?.name;
+ if(t?.name)remove.textContent='Gỡ dòng '+t.text.replace(/ ✓$/,'');
+}
+list.addEventListener('change',updateRemove);
+el('spRemove').onclick=()=>{
+ if(busy)return;
+ const before=current211();
+ if(before!==list.dataset.script){refresh();msg.textContent='Kịch bản đã đổi. Chọn lại dòng cần gỡ.';return}
+ const t=targets(before).find(t=>String(t.i)===list.value);
+ if(!t?.name||!confirm('Gỡ riêng dòng CẬN ở '+t.text+'? Giữ các cảnh khác và ảnh trong kho.'))return;
+ const rows=before.split('\n');rows.splice(t.i,1);
+ const after=rows.join('\n');undo={before,after};pending=false;
+ load211(kb,after);refresh();doclai();msg.textContent='Đã gỡ một dòng CẬN. Bấm Hoàn tác nếu muốn khôi phục.';
+};
 function gallery(){
  const box=el('spShelf');box.replaceChildren();
  for(const x of shelf){
@@ -483,7 +504,10 @@ async function applyImage(batch){
   if(!confirm('Gắn ảnh đã chọn cho '+open.length+' dòng CẬN · '+open[0]+'?'))return;
  }
  if(busy)return;
+ if(!batch&&list.dataset.script!==before){refresh();msg.textContent='Kịch bản đã đổi. Kiểm tra lại cảnh rồi bấm Áp dụng ảnh.';return}
  const t=targets(before).find(o=>String(o.i)===list.value);
+ if(!batch&&!t){msg.textContent='Chọn dòng CẬN hoặc chọn cảnh muốn chèn ảnh mới.';return}
+ if(!batch&&!t.name&&ready&&!confirm('Chèn một dòng CẬN mới ở '+t.text+'?'))return;
  if((!batch&&!t)||!ready){msg.textContent='Chọn ảnh, cảnh và đợi máy dựng tải xong. Nếu cần hãy nhấn Ctrl + F5.';return}
  const size=parseInt(el('spScale').value),all=el('spAll').checked;
  let id=chosen;
@@ -506,11 +530,11 @@ async function applyImage(batch){
    pending=false;msg.textContent='Đã gắn ảnh cho '+open.length+' dòng CẬN · '+open[0];return;
   }
   const after=change(before,t,id,size,all);
-  pending=false;undo={before,after};load211(kb,after);refresh();
+  pending=false;undo={before,after};load211(kb,after);refresh(String(t.i));
      doclai();
    if(!kbo)throw Error('Kiểm tra lại kịch bản');
    await napSanPham(kbo);
-   msg.textContent='Đã gắn ảnh. Bấm Vẽ thử các cảnh để kiểm tra.';
+   msg.textContent='Đã gắn ảnh ở '+list.options[list.selectedIndex].text+'. Bấm Vẽ thử các cảnh để kiểm tra.';
  }catch(e){msg.textContent=e.message}finally{busy=false;el('spBatch').disabled=false;el('go').disabled=prev;panel.querySelectorAll('button,input,select').forEach(n=>n.disabled=false)}
 };
 })();
