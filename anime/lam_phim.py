@@ -27,6 +27,15 @@ def mo(p):
 DOC = "async ([s,o])=>{window.kb=docKB(s,o);if(kb.thieuAnh?.length)throw Error('Chưa gắn ảnh cho dòng CẬN: '+kb.thieuAnh.join(', '));await napSanPham(kb);return{ten:kb.ten,kieu:kb.kieu,nhac:kb.nhac,loi:kb.loi,bao:kb.bao,bai:kb.bai,canh:kb.canh.length}}"
 def tuy(job): return {'style': job.get('style','classic'), 'kieu': job.get('che', ''), 'giongKe': job.get('giong_ke') or None}
 def nhanh(x, k, sr): return np.frombuffer(subprocess.run([FF, '-v', 'error', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-af', f'atempo={k}', '-f', 'f32le', '-'], input=x.astype(np.float32).tobytes(), capture_output=True).stdout, np.float32).copy()
+def audio232(tl, music):
+    # Adjust only the audio copy, keeping shot times and lip sync intact.
+    if music == 'voice':
+        return dict(tl, am=[], canh=[]), 'tat'
+    effects = [dict(a, to=a.get('to', 1) * 0.50) for a in tl['am']]
+    scenes = [dict(c, amb_gain=0.16 if c['amb'] == 'mua' else 0.25)
+              for c in tl['canh'] if c['amb'] != 'phong']
+    return dict(tl, am=effects, canh=scenes), music
+
 def giong(job, tam):
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
@@ -36,7 +45,8 @@ def giong(job, tam):
         G, kt = D.doc_giong(kb['loi'], tam)
         if kb['kieu'] == 'ke': G = [nhanh(x, 1.08, D.SR) for x in G]
         dai = [round(len(x) / D.SR, 3) for x in G]; tl = pg.evaluate("d=>{const t=dungKB(kb,d);return{T:t.T,noi:t.noi,am:t.am,shots:t.shots.map(s=>({t0:s.t0,t1:s.t1,co:s.co})),canh:t.canh.map(c=>({t0:c.t0,t1:c.t1,amb:c.amb}))}}", dai)
-        w, env = D.tron_tieng(tl, G, job.get('nhac') or kb['nhac'], float(job.get('nhac_vol', 50)), tam)
+        mix, music = audio232(tl, job.get('nhac') or kb['nhac'])
+        w, env = D.tron_tieng(mix, G, music, float(job.get('nhac_vol', 50)), tam)
         subprocess.run([FF, '-v', 'error', '-y', '-i', w, '-af', 'loudnorm=I=-15:TP=-1.5', '-ar', '44100', '-c:a', 'aac', '-b:a', '160k', f'{tam}/tieng.m4a'], check=True)
         N = int(round(tl['T'] * FPS)); n = max(1, min(20, -(-N // int(KHUC * FPS)))); moc = [N * i // n for i in range(n + 1)]
         json.dump({'job': job, 'dai': dai, 'env': env, 'moc': moc, 'T': tl['T'], 'kb': {k: kb[k] for k in ('ten', 'kieu', 'bao', 'bai')}, 't0': t0,
