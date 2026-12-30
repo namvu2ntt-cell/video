@@ -11,7 +11,7 @@ import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu
 const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
-const amStyle = s => ['auto','story','comedy','fast'].includes(s) ? s : 'classic';
+const amStyle = s => ['auto','story','comedy','fast','explainer'].includes(s) ? s : 'classic';
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
 const enc = new TextEncoder();

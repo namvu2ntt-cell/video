@@ -64,10 +64,11 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div style="background:#fffaf0;border:1px solid #dbcda9;border-radius:14px;padding:12px 16px;margin:12px 0">
 <label for=style20>Phong cách video · Chibi 3D</label>
 <select id=style20 style="width:100%;margin:6px 0">
-<option value=auto>V2.1.3 · Tự chọn theo từng câu</option>
-<option value=story>V2.1.3 · Kể chuyện tự nhiên</option>
-<option value=comedy>V2.1.3 · Hài Gen Z</option>
-<option value=fast>V2.1.3 · TikTok nhanh</option>
+<option value=auto>V2.2 · Tự chọn theo từng câu</option>
+<option value=explainer>V2.2 · Minh họa sản phẩm</option>
+<option value=story>V2.2 · Kể chuyện tự nhiên</option>
+<option value=comedy>V2.2 · Hài Gen Z</option>
+<option value=fast>V2.2 · TikTok nhanh</option>
 <option value=classic>V1.5 · Bản cũ</option>
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
@@ -135,7 +136,7 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=213"></script><script src="/am/may.js?v=213"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=213"></script><script src="/am/may.js?v=220"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -207,7 +208,7 @@ CÁCH VIẾT
 - Gọi điện thì hai người ở hai nơi. Người ở đầu dây bên kia${che==='ke'?' đứng một mình trong hình, có cử chỉ gọi điện, phần mềm tự đưa về nhà họ':' phải có cử chỉ gọi điện'}.
 
 ${dang(che,+$('dai').value)}
-${che==='ke'&&style20()!=='classic'?'Nếu nội dung có cảnh đánh răng, nhúng áo, xé giấy, cọ giày, bật máy lạnh hoặc xịt thơm phòng, tách mỗi hành động thành một câu KỂ riêng. Ghi tên nhân vật sau dấu |, không thêm cử chỉ tay hay đạo cụ trong câu đó. Ví dụ KỂ: Tuấn đánh răng trước khi ra ngoài. | Tuấn':''}
+${che==='ke'&&style20()!=='classic'?'Nếu chọn Minh họa sản phẩm, đặt CẬN: Tên sản phẩm ngay trước lời giới thiệu. Khi phù hợp, tách câu nói về mùi cũ quay lại, câu tỏa hương và câu liệt kê các nơi đặt sản phẩm. Không bịa thêm công dụng. Khi ai bước vào, ghi rõ tên người đó ở đầu câu. Nếu nội dung có cảnh đánh răng, nhúng áo, xé giấy, cọ giày, bật máy lạnh hoặc xịt thơm phòng, tách mỗi hành động thành một câu KỂ riêng. Ghi tên nhân vật sau dấu |, không thêm cử chỉ tay hay đạo cụ trong câu đó. Ví dụ KỂ: Tuấn đánh răng trước khi ra ngoài. | Tuấn':''}
 
 KỊCH BẢN MẪU, chỉ học định dạng, KHÔNG dùng lại chuyện hay câu nào:
 ${await layMau(che)}
@@ -226,7 +227,7 @@ for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Than
 // ---- kịch bản
 const style20=()=>$('style20').value||'auto'
 function hint20(){
- $('hint20').textContent=({auto:'Tự chọn nhịp theo thoại. Dùng DIỄN cho động tác không đọc, KỂ cho lời dẫn, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
+ $('hint20').textContent=({explainer:'Chọn Một người kể. Gắn ảnh vào dòng CẬN trước lời giới thiệu. Thử “Mùi cũ quay lại”, “Tinh dầu khuếch tán” hoặc liệt kê 2–4 nơi đặt sản phẩm trong một câu.',auto:'Tự chọn nhịp theo thoại. Dùng DIỄN cho động tác không đọc, KỂ cho lời dẫn, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
 }
 $('style20').onchange=()=>{hint20();doclai()}
 let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
@@ -288,7 +289,7 @@ function doclai(){luu();$('spStatus').textContent='';$('motionInfo20').textConte
  if(k.thieu.length)k.bao=k.bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
  if(style20()!=='classic'){
   const names={tooth:'đánh răng',wash:'nhúng áo',remote:'điều khiển',spray:'xịt phòng',shoe:'cọ giày',paper:'xé giấy'}
-  const inserts=(TL_.inserts21||[]).map(a=>a.kind==='glass'?'bóng vỡ kính xe':'hết pin')
+  const inserts=(TL_.inserts21||[]).map(a=>a.kind==='glass'?'bóng vỡ kính xe':'hết pin').concat(TL_.info22||[])
   const acts=TL_.canh.flatMap(c=>Object.values(c.P).flatMap(p=>(p.props20||[]).map(a=>p.ten+' · '+names[a.key])))
   for(const c of TL_.canh)for(const p of Object.values(c.P))for(const a of p.acts212||[]){
    const label=p.ten+' · '+Acting212.names[a.key];if(!acts.includes(label))acts.push(label);
