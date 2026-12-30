@@ -65,6 +65,7 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <label for=style20>Phong cách video · Chibi 3D</label>
 <select id=style20 style="width:100%;margin:6px 0">
 <option value=auto>V2.3 · Tự chọn theo từng câu</option>
+<option value=v3>V3 · Đạo diễn thử nghiệm</option>
 <option value=explainer>V2.3 · Minh họa sản phẩm</option>
 <option value=story>V2.3 · Kể chuyện tự nhiên</option>
 <option value=comedy>V2.3 · Hài Gen Z</option>
@@ -73,7 +74,10 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
 <div id=motionInfo20 style="font-size:14px;margin:6px 0;color:#754412" aria-live=polite></div>
-<details id=examples20><summary style="cursor:pointer;font-weight:700">Cách thử chuyển động mới</summary>
+<section id=board3 hidden>
+<button type=button id=ask3>Phân tích bằng AI</button> <button type=button id=clear3>Dùng quy tắc trên máy</button>
+<p id=result3 aria-live=polite></p><details open><summary id=title3></summary><ol id=lines3 style="max-height:350px;overflow:auto;padding-left:24px"></ol></details>
+</section><details id=examples20><summary style="cursor:pointer;font-weight:700">Cách thử chuyển động mới</summary>
 <p>Dùng DIỄN cho động tác không đọc, không hiện phụ đề. Ghi tên nhân vật sau dấu | ở dòng CẢNH. KỂ vẫn có giọng đọc. Ví dụ</p>
 <pre style="white-space:pre-wrap;font:inherit;font-size:14px">CẢNH: Sân trường | Tuấn
 DIỄN: Tuấn đeo tai nghe.
@@ -143,7 +147,7 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=230"></script><script src="/am/may.js?v=232"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=300"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=300"></script><script src="/am/director3.js?v=300"></script><script src="/am/may.js?v=300"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -234,7 +238,7 @@ for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Than
 // ---- kịch bản
 const style20=()=>$('style20').value||'auto'
 function hint20(){
- $('hint20').textContent=({explainer:'Chọn Một người kể. Gắn ảnh vào dòng CẬN trước lời giới thiệu. Thử “Mùi cũ quay lại”, “Tinh dầu khuếch tán” hoặc liệt kê 2–4 nơi đặt sản phẩm trong một câu.',auto:'Tự chọn nhịp theo thoại. Dùng DIỄN cho động tác không đọc, KỂ cho lời dẫn, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
+ $('hint20').textContent=({v3:'Xem kế hoạch từng câu. Bấm Phân tích bằng AI để gửi lời kể và tên vai tới Workers AI. Sửa kịch bản sẽ đặt lại kế hoạch.',explainer:'Chọn Một người kể. Gắn ảnh vào dòng CẬN trước lời giới thiệu. Thử “Mùi cũ quay lại”, “Tinh dầu khuếch tán” hoặc liệt kê 2–4 nơi đặt sản phẩm trong một câu.',auto:'Tự chọn nhịp theo thoại. Dùng DIỄN cho động tác không đọc, KỂ cho lời dẫn, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
 }
 $('style20').onchange=()=>{hint20();doclai()}
 let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
@@ -291,11 +295,55 @@ for(const box of [$('kb'),$('amBatch')]){
  });
 }
 const luu=()=>nho('amweb',JSON.stringify({style:style20(),kb:current211(),y:$('ytuong').value,dai:$('dai').value,che,nhac:$('nhac').value,g:$('giongke').value}))
-function doclai(){luu();$('spStatus').textContent='';$('motionInfo20').textContent='';$('examples20').hidden=style20()==='classic';vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=current211();kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';return}
- let k;try{k=docKB(s,tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';return}dungKB(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2))));ENV_=[.5]}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này. Hãy gửi kịch bản cho Claude để sửa.';return}
+let choices3=[],source3='',revision3=0;
+function job3(){
+ const s=current211();
+ return style20()==='v3'&&s===source3&&choices3.length?s+'\n#V3 '+JSON.stringify(choices3):s
+}
+function show3(){
+ const rows=TL_.v3||[],list=$('lines3');
+ $('ask3').disabled=!rows.length;
+ $('title3').textContent=rows.length+' câu · '+rows.filter(r=>r.note).length+' câu cần xem lại';
+ for(const r of rows){
+  const li=document.createElement('li'),info=document.createElement('small');
+  li.textContent=r.text;li.style.marginBottom='14px';
+  info.style.cssText='display:block;color:'+(r.note?'#99380b':'#245f4a');
+  info.textContent=[r.who,r.camera,Director3.labels[r.action],r.note].filter(Boolean).join(' · ');li.append(info);
+  if(r.names.length&&r.camera!=='Cận sản phẩm'){
+   const action=document.createElement('select'),actor=document.createElement('select');
+   actor.setAttribute('aria-label','Vai câu '+(r.i+1));action.setAttribute('aria-label','Diễn câu '+(r.i+1));
+   r.names.forEach(n=>actor.add(new Option(n)));
+   for(const [key,name] of Object.entries(Director3.labels))action.add(new Option(name,key));
+   actor.selectedIndex=Math.max(0,r.names.indexOf(r.who));action.value=choices3[r.i]?.[0]||'auto';
+   action.onchange=actor.onchange=()=>{
+    revision3++;source3=current211();
+    choices3=rows.map((a,i)=>i===r.i?[action.value,actor.selectedIndex]:choices3[i]||['auto',0]);
+    doclai();$('result3').textContent='Đã áp dụng lựa chọn vào bản dựng.'
+   };
+   actor.style.width='36%';action.style.width='63%';li.append(actor,action);
+  }
+  list.append(li)
+ }
+}
+$('ask3').onclick=async()=>{
+ const s=current211(),rev=++revision3,rows=TL_.v3.map(({text,names,ci,action})=>({text,names,ci,action}));
+ $('ask3').disabled=true;$('result3').textContent='Đang đọc kịch bản…';
+ try{
+  const d=await api('/api/am/director3',{rows});
+  if(s!==current211()||style20()!=='v3'||rev!==revision3)return;
+  source3=s;choices3=d.plan;doclai();$('result3').textContent='Đã áp dụng kế hoạch AI. Có thể sửa từng câu ở dưới.';
+ }catch(e){if(rev===revision3)$('result3').textContent='Giữ kế hoạch hiện tại. '+e.message}
+ finally{$('ask3').disabled=false}
+};
+$('clear3').onclick=()=>{revision3++;choices3=[];source3='';doclai();$('result3').textContent='Đã dùng lại quy tắc trên máy.'};
+function doclai(){
+ $('board3').hidden=style20()!=='v3';$('lines3').replaceChildren();$('title3').textContent='';$('ask3').disabled=true;
+ if(source3&&source3!==current211()){revision3++;choices3=[];source3='';$('result3').textContent='Kịch bản đã đổi. Đã đặt lại kế hoạch.'}
+ luu();$('spStatus').textContent='';$('motionInfo20').textContent='';$('examples20').hidden=style20()==='classic';vong++;$('anhs').replaceChildren();$('khungxem').hidden=true;$('vethu').textContent='Vẽ thử các cảnh';const s=current211();kbo=null;$('bao').replaceChildren();$('suabao').hidden=true;$('go').disabled=true;if(!s.trim()){$('dem').textContent='Chưa có kịch bản';return}
+ let k;try{k=docKB(job3(),tuy());if(!k.loi.length){$('dem').textContent='Chưa thấy câu nào để đọc';return}dungKB(k,k.loi.map(l=>Math.max(.7,l.loi.split(/\s+/).length/(k.kieu==='ke'?4.6:4.2))));ENV_=[.5];if(style20()==='v3')show3()}catch(e){$('dem').textContent='Máy bị kẹt ở kịch bản này. Hãy gửi kịch bản cho Claude để sửa.';return}
  if(k.thieu.length)k.bao=k.bao.filter(b=>!/chưa có (cảnh|đồ|hình)/i.test(b));
  if(style20()!=='classic'){
-  const names={tooth:'đánh răng',wash:'nhúng áo',remote:'điều khiển',spray:'xịt phòng',shoe:'cọ giày',paper:'xé giấy'}
+  const names={dye:'nhuộm răng',tooth:'đánh răng',wash:'nhúng áo',remote:'điều khiển',spray:'xịt phòng',shoe:'cọ giày',paper:'xé giấy'}
   const inserts=(TL_.inserts21||[]).map(a=>a.kind==='glass'?'bóng vỡ kính xe':'hết pin').concat(TL_.info22||[])
   const acts=TL_.canh.flatMap(c=>Object.values(c.P).flatMap(p=>(p.props20||[]).map(a=>p.ten+' · '+names[a.key])))
   for(const c of TL_.canh)for(const p of Object.values(c.P))for(const a of p.acts212||[]){
@@ -350,7 +398,7 @@ $('vethu').onclick=async()=>{if(dangve||dangtuve)return noi(dangtuve?'Máy đang
  catch(e){lo.hidden=false;lo.textContent='Máy này không vẽ thử được ('+String(e.message||e).slice(0,80)+'). Bạn vẫn bấm Dựng phim bình thường, máy chủ sẽ vẽ.'}
  dangve=0;nho('amdangve',null);$('vethu').disabled=false;$('vethu').textContent='Vẽ thử lại'}
 async function xemMayChu(){dangve=1;const oldStyle=style20(),kb0=current211(),D=$('anhs'),lo=$('thuloi'),N=$('vethu'),t0=Date.now();let xong=0;D.replaceChildren();lo.hidden=false;lo.textContent='Máy chủ đang vẽ giúp, thường mất một đến hai phút. Máy của bạn không phải làm gì.';N.disabled=true;const dh=setInterval(()=>{N.textContent='Đang vẽ '+ph((Date.now()-t0)/1000)},1000)
- try{const{id}=await api('/api/am/xemthu',{script:current211(),style:style20(),che});let s;for(;;){await new Promise(r=>setTimeout(r,5000));if(style20()!==oldStyle||current211()!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');s=await api('/api/am/xemthu/'+id).catch(()=>({}));if(s.state==='xong')break;if(s.state==='loi')throw Error(s.error);if(Date.now()-t0>6e5)throw Error('Chờ quá lâu, hãy bấm lại')}
+ try{const{id}=await api('/api/am/xemthu',{script:job3(),style:style20(),che});let s;for(;;){await new Promise(r=>setTimeout(r,5000));if(style20()!==oldStyle||current211()!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');s=await api('/api/am/xemthu/'+id).catch(()=>({}));if(s.state==='xong')break;if(s.state==='loi')throw Error(s.error);if(Date.now()-t0>6e5)throw Error('Chờ quá lâu, hãy bấm lại')}
   const a=new Image();a.src='/am/x/'+id;await a.decode();if(style20()!==oldStyle||current211()!==kb0)throw Error('Kịch bản vừa đổi, hãy bấm vẽ lại');const k=s.info,c=k.cot,w=a.naturalWidth/c,h=a.naturalHeight/Math.ceil(k.tong/c),n=document.createElement('canvas');n.width=w;n.height=h
   const o=i=>{n.getContext('2d').drawImage(a,i%c*w,Math.floor(i/c)*h,w,h,0,0,w,h);return n.toDataURL('image/jpeg',.88)};for(let i=0;i<k.n;i++){const b=document.createElement('button'),m=new Image();m.src=o(i);m.alt='Hình '+(i+1);b.append(m);b.onclick=()=>window.xemTo?xemTo(m.src,1):0;D.append(b)}k.ve.forEach((x,i)=>anhMC[x]=o(k.n+i));xong=1}
  catch(e){lo.textContent=String(e.message||e).slice(0,160)}
@@ -369,12 +417,12 @@ $('go').onclick=async()=>{
  catch(e){noi(e.message);return}
  finally{$('go').disabled=!!(dangdung||dangtuve)}
  if(verified!==current211())return noi('Kịch bản vừa đổi, kiểm tra ảnh rồi dựng lại.');
- if(kbo.thieu.length&&!confirm('Còn '+kbo.thieu.length+' thứ máy chưa vẽ xong ('+kbo.thieu.map(x=>x.ten).join(', ')+'). Vẫn dựng phim với cảnh gần giống?'))return;if(kbo.bao.length&&!confirm(`Còn ${kbo.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:current211(),style:style20(),che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
+ if(kbo.thieu.length&&!confirm('Còn '+kbo.thieu.length+' thứ máy chưa vẽ xong ('+kbo.thieu.map(x=>x.ten).join(', ')+'). Vẫn dựng phim với cảnh gần giống?'))return;if(kbo.bao.length&&!confirm(`Còn ${kbo.bao.length} chỗ cần xem lại. Vẫn dựng phim?`))return;$('go').disabled=true;try{const d=await api('/api/am/tao',{script:job3(),style:style20(),che,nhac:$('nhac').value,giong_ke:$('giongke').value});nho('amjob',d.id);viec('Đang gửi cho máy dựng','');sang(4);theo(d.id)}catch(e){noi(e.message);$('go').disabled=false}}
 async function dsphim(){try{if(!window.dsUrl)await new Promise(r=>addEventListener('DOMContentLoaded',r,{once:true}));const{items,an}=await api(window.dsUrl('/api/am/ds')),D=$('ds');DS=items.map(i=>i.title);window.nutCu(D,an,dsphim);D.replaceChildren();if(!items.length)D.innerHTML='<p>Chưa có phim nào trong 2 ngày gần đây. Dựng phim ở bước 3, phim xong sẽ nằm ở đây.</p>'
  for(const i of items){const r=el('div','phim'),g='/am/v/'+i.id,b=el('button','bia');b.setAttribute('aria-label','Xem '+i.title);const m=new Image();m.loading='lazy';m.alt='';m.src=g+'/bia';b.append(m);b.insertAdjacentHTML('beforeend',PLAY);b.onclick=()=>xemTo(g)
  const t=el('div');t.append(el('h4','',i.title),el('small','',ph(i.seconds)+(i.at?' · '+new Date(i.at).toLocaleDateString('vi-VN'):'')));const h=el('div','hang'),a=el('a','nut chinh','Lưu vào máy');a.href=g+'/tai';h.append(a);t.append(h);const mt=i.cau_mat_tieng||[],bao=x=>{const q=el('p','',x);q.style.cssText='color:#b3131f;font-weight:600;margin:8px 0 0';t.append(q)};if(mt.length)bao('Câu bị mất tiếng, cần dựng lại: '+mt.join(' / '));if(i.chua_kiem_giong)bao('Máy chưa kiểm tra được giọng đọc. Hãy nghe lại cả phim trước khi đăng.')
  const d=el('details');d.append(el('summary','','Thêm'));if(i.bai){const q=el('div','baichu',i.bai),c=el('button','nho','Chép bài đăng');c.onclick=()=>chep(i.bai,c);d.append(q,c)}const cr=(i.doc_chua_ro||[]).filter(x=>!mt.includes(x));if(cr.length)d.append(el('p','','Nên nghe lại: '+cr.join(' / ')));const h2=el('div','hang'),N=(n,f)=>{const x=el('button','',n);x.onclick=f;h2.append(x)}
- N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('style20').value=i.style||'classic';hint20();load211($('kb'),i.script);doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
+ N('Lưu ảnh bìa',()=>luuVeMay(g+'/bia'));N('Mở kịch bản',()=>{if(!$('kb').value.trim()||confirm('Thay kịch bản đang có?')){$('style20').value=i.style||'classic';hint20();load211($('kb'),i.script.replace(/^#V3 .*$/gm,''));doclai();sang(2)}});N('Xóa phim',async()=>{if(confirm('Xóa phim '+i.title+'? Không lấy lại được.')){await api('/api/am/xoa',{id:i.id});dsphim()}});d.append(h2);t.append(d);r.append(b,t);D.append(r)}}catch(e){$('ds').textContent=e.message}}
 ;(()=>{
 const el=id=>document.getElementById(id), kb=el('kb'), list=el('spLine'),panel=el('sonProduct'),msg=el('spMsg'),cv=el('spView');
 const key='sonstudio-products-v1', rx=/^\s*CẬN\s*:\s*(.+?)\s*$/i;

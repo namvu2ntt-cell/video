@@ -77,6 +77,7 @@ const Motion20=(()=>{
   const {cycle:a,w,tear:r,key}=h;
   let R=[.20,.38,.33],L=null,pitch=.14;
   switch(key){
+   case 'dye':R=[.205-.112*mem((h.u-.18)/.64),.651+.018*a,.4];pitch=.012;break;
    case 'tooth':R=[.205+.052*Math.sin(h.u*32),.676,.39];pitch=.025;break;
    case 'remote':R=[.20,.40+.14*Math.sin(h.u*Math.PI),.39];pitch=-.12;break;
    case 'spray':R=[.33+.055*a,.43+.025*a,.34];pitch=.01;break;
@@ -136,6 +137,16 @@ const Motion20=(()=>{
      box(-39,-20,78,91,11,white,null);dot(0,24,20,blue);
      for(let i=0;i<26;i++){const a=(u*3+i*.381)%1;dot(-72-a*265,-112+Math.sin(i*12)*a*90,8*(1-a),'#a3faff')}
      break;
+    case 'dye':{
+     const progress=mem((u-.18)/.64);
+     const dx=(progress-.5)*.144;
+     const [tx,ty]=pj(cam,raNgoai(d,cong(d.J[2],nv(cv(d.HM),[dx,-.128+.004*cycle,.211-dx*dx*1.7]))));
+     const mx=(tx-x)/scale,my=(ty-y)/scale;
+     g.save();g.rotate(Math.atan2(my,mx));const len=Math.hypot(mx,my);
+     box(-63,-10,len+45,20,9,'#ba603c');box(len-40,-14,31,28,4,gold);
+     shape([[len-10,-13],[len+12,-19],[len+17,14],[len-10,12]],'#312332');
+     g.restore();break;
+    }
     case 'tooth':{
      const mx=(fx-x)/scale+cycle*19,my=(fy-y)/scale;
      g.save();g.rotate(Math.atan2(my,mx));const len=Math.hypot(mx,my);
