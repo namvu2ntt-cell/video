@@ -16,6 +16,7 @@ jobs:
           node anime/test_motion20.cjs
           node anime/test_motion21.cjs
           node anime/test_acting212.cjs
+          node anime/test_continuity213.cjs
           python -m pip install playwright pillow
       - name: Render test frames in Chrome
         run: |
