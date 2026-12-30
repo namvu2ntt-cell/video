@@ -363,10 +363,10 @@ const Acting212=(()=>{
    const a={key,start,stop,ci,who:p.ten,hit,side:prev?.side===1?-1:1,photo:key==='point'||key==='show'?photo:null};
    if(kind==='turn'){
     a.look=true;
-    if(bedroom&&/(?:bố|ba|cha|mẹ|má) (?:đang )?đứng.{0,18}cửa/u.test(text)&&!/(?:không|chưa|chẳng) thấy/.test(text))
+    if(bedroom&&!speaker&&/(?:bố|ba|cha|mẹ|má) (?:đang )?đứng.{0,18}cửa/u.test(text)&&!/(?:không|chưa|chẳng) thấy/.test(text))
      a.door=/(?:mẹ|má) (?:đang )?đứng/.test(text)?'me':'bo';
    }
-   if(key==='nap'&&kind==='startle')a.wake=true;
+   if(key==='nap'&&kind==='startle'){a.wake=true;prev.hold213=true;}
    (p.acts212??=[]).push(a);prev=a;
    for(const s of shots){s.act212=a;s.ai=[p.ten];s.k='trung';delete s.beat21}
   }
@@ -375,7 +375,7 @@ const Acting212=(()=>{
  function beat(a,t){
   const u=t-a.start,f=u/(a.stop-a.start),z=a.hit==null?-10:t-a.hit;
   const jump=mem(z/.11)*(1-mem((z-.16)/.47));
-  const nod=mem((f-.18)/.49)*(1-mem((f-.72)/.22));
+  const nod=mem((f-.18)/.49)*(a.hold213?1:1-mem((f-.72)/.22));
   const sleep=a.key==='nap'?(a.wake?1-mem(z/.15):nod):0;
   return {u,f,jump,sleep};
  }
@@ -454,6 +454,7 @@ const Acting212=(()=>{
    N.anh(N.tS,n.ao||aoCua(n.vai));
    g.drawImage(N.ve(cam,d,n.mat(),{vien:4,khongBaLo:1,vai:VAI[n.vai]||VAI.nam,phong:null,
      L:[-.3,-.52,-.8],MS:b.MS,MB:b.MB,RIM:b.RIM,RD:[.75,.5,.45],non:n.non}),0,0);
+   Continuity213.wear(g,cam,[n],t);
    const y=1660+4*Math.sin(2*u);
    box(-40,y,1160,480,60,grad(y,350,'#557bb9','#1e366b'));
    for(let i=0;i<7;i++)line(i*182,y+16,i*182-58,1930,14,'#23397066');
@@ -530,7 +531,7 @@ const Continuity213=(()=>{
    if(s.sp){
     const id=s.sp.id,num=(counts.get(id)||0)+1;counts.set(id,num);
     const headset=/tai nghe/i.test(s.sp.label||'');
-    const detail=headset&&id==='sp_8920d1e24fe645199c1e'&&/micro|nút điều khiển|mic\b/i.test(x.hien);
+    const detail=headset&&/halfsun/i.test(s.sp.label)&&/micro|nút điều khiển|mic\b/i.test(x.hien);
     for(const q of shots)q.view213=detail?'mic':'full';
     // Keep the actual photo for every CẬN, then cut back to the wearer.
     if(headset&&num>=3&&shots.length===1&&d>=1.65&&!c.hai){
