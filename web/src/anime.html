@@ -64,16 +64,21 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div style="background:#fffaf0;border:1px solid #dbcda9;border-radius:14px;padding:12px 16px;margin:12px 0">
 <label for=style20>Phong cách video · Chibi 3D</label>
 <select id=style20 style="width:100%;margin:6px 0">
-<option value=auto>V2.1.2 · Tự chọn theo từng câu</option>
-<option value=story>V2.1.2 · Kể chuyện tự nhiên</option>
-<option value=comedy>V2.1.2 · Hài Gen Z</option>
-<option value=fast>V2.1.2 · TikTok nhanh</option>
+<option value=auto>V2.1.3 · Tự chọn theo từng câu</option>
+<option value=story>V2.1.3 · Kể chuyện tự nhiên</option>
+<option value=comedy>V2.1.3 · Hài Gen Z</option>
+<option value=fast>V2.1.3 · TikTok nhanh</option>
 <option value=classic>V1.5 · Bản cũ</option>
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
 <div id=motionInfo20 style="font-size:14px;margin:6px 0;color:#754412" aria-live=polite></div>
 <details id=examples20><summary style="cursor:pointer;font-weight:700">Cách thử chuyển động mới</summary>
-<p>Chọn Một người kể. Mỗi câu KỂ dùng một hành động, ghi tên nhân vật sau dấu | và để tay trống.</p>
+<p>Dùng DIỄN cho động tác không đọc, không hiện phụ đề. Ghi tên nhân vật sau dấu | ở dòng CẢNH. KỂ vẫn có giọng đọc. Ví dụ</p>
+<pre style="white-space:pre-wrap;font:inherit;font-size:14px">CẢNH: Sân trường | Tuấn
+DIỄN: Tuấn đeo tai nghe.
+Tuấn: Nghe rõ rồi nhé!
+DIỄN: Tuấn tháo tai nghe.</pre>
+<p>Ví dụ có lời kể</p>
 <pre style="white-space:pre-wrap;font:inherit;font-size:14px">TÊN: Buổi sáng của Tuấn
 VAI: Tuấn = bạn nam
 CẢNH: Phòng khách | Tuấn
@@ -126,7 +131,7 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=212"></script><script src="/am/may.js?v=212"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=213"></script><script src="/am/may.js?v=213"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -155,6 +160,7 @@ KỂ: câu kể | NỔI BẬT: Tên (nét mặt, cử chỉ)        (một mình
 KỂ: câu kể | HÌNH: đồ vật (CHỮ NGẮN)               (hiện một đồ vật)`:`[Tên: cử chỉ, nét mặt]                (hành động, viết TRƯỚC câu nói hoặc câu kể đi cùng)
 Tên (nét mặt, cử chỉ): lời thoại
 KỂ: lời dẫn
+DIỄN: Tuấn đeo tai nghe. (chỉ mô tả động tác, không đọc, thay Tuấn bằng tên vai)
 VÀO: Tên            (bước vào)
 RA: Tên             (bước ra)`}
 KẾT: câu chốt hoặc câu hỏi | dòng nhỏ
@@ -216,7 +222,7 @@ for(const g of['Hải Đăng','Quốc Tuấn','Minh Đức','Thiện Minh','Than
 // ---- kịch bản
 const style20=()=>$('style20').value||'auto'
 function hint20(){
- $('hint20').textContent=({auto:'Tự chọn nhịp theo thoại. Dùng KỂ để tả hành động, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
+ $('hint20').textContent=({auto:'Tự chọn nhịp theo thoại. Dùng DIỄN cho động tác không đọc, KỂ cho lời dẫn, ví dụ “Tuấn nằm trên giường xem phim”, “Khánh ngủ gật trên bàn” hoặc “Tuấn đeo tai nghe”. Có cảnh minh họa sút bóng vỡ kính xe và hết pin.',story:'Máy quay tiến nhẹ, giữ cảnh lâu hơn.',comedy:'Nhấn biểu cảm, cắt sang người nghe khi có thể.',fast:'Đổi góc sớm, giữ nguyên tốc độ giọng đọc.',classic:'Dùng chuyển động và máy quay V1.5.'})[style20()]
 }
 $('style20').onchange=()=>{hint20();doclai()}
 let kbo=null,hen=0,vong=0;const ph=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0'),tuy=()=>({style:style20(),kieu:che,giongKe:$('giongke').value||null})
@@ -373,7 +379,7 @@ function targets(text){
 
    const m=rx.exec(row);
    if(m){hasClose=true;out.push({i,name:m[1],text:'Cảnh '+(scene||1)+' · '+m[1].replace(/\s*\[sp_[\da-f]+_\d+\]$/,' ✓')});continue}
-   if(first&&/^[^:+\[\]]{1,55}:/.test(row)&&!/^(BẢNG|DANH SÁCH|THẺ|ĐẾM|DẤU|NGHĨ|CHỮ|HÌNH|VAI|NHẠC|SO SÁNH|BIỂU ĐỒ|MỐC)\s*:/i.test(row)){
+   if(first&&/^[^:+\[\]]{1,55}:/.test(row)&&!/^(DIỄN|BẢNG|DANH SÁCH|THẺ|ĐẾM|DẤU|NGHĨ|CHỮ|HÌNH|VAI|NHẠC|SO SÁNH|BIỂU ĐỒ|MỐC)\s*:/i.test(row)){
      first=false;if(!hasClose)out.push({i,name:'',text:'Cảnh '+scene+' · Thêm trước “'+row.slice(0,48)+'” · '+place});
    }
  }

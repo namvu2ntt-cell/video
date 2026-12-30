@@ -60,10 +60,10 @@ const Motion20=(()=>{
  }
  function camera(g,s,t,crowded){
   const u=mem((t-s.t0)/(s.t1-s.t0)),side=s.i%2?1:-1;
-  const beat=s.beat21==='shock'?.16*mem((t-s.t0)/.14)-.055*mem((t-s.t0-.14)/.26):s.beat21==='shy'?.08*mem(u):null;
+  const beat=(s.punch213||s.beat21==='shock')?.16*mem((t-s.t0)/.14)-.055*mem((t-s.t0-.14)/.26):s.beat21==='shy'?.08*mem(u):null;
   const zoom=beat!==null?beat:s.detail20?.17+.035*u:s.style20==='comedy'?.14*mem((t-s.t0)/.23):
    s.style20==='fast'?.115*(side>0?u:1-u):.047*u;
-  const z=1+zoom*(crowded&&!s.hands20?.33:1),y=s.hands20?H*.60:H*.53;
+  const z=1+zoom*(crowded&&!s.hands20&&s.k!=='can'?.33:1),y=s.hands20?H*.60:H*.53;
   g.translate(W/2+side*W*(z-1)*(s.hands20?.04:.17),y);g.scale(z,z);g.translate(-W/2,-y);
  }
  function state(p,t){
@@ -310,11 +310,12 @@ const Director21=(()=>{
 
 // V2.1.2. Plan once per spoken line. All poses depend on absolute time, never playback order.
 const Acting212=(()=>{
- const names={bed:'nằm xem điện thoại',study:'ngồi viết bài',nap:'ngủ gật',buds:'đeo tai nghe',show:'cầm sản phẩm',point:'chỉ sản phẩm',turn:'quay đầu',startle:'giật mình',listen:'nghe và gật đầu'};
+ const names={bed:'nằm xem điện thoại',study:'ngồi viết bài',nap:'ngủ gật',remove:'tháo tai nghe',buds:'đeo tai nghe',show:'cầm sản phẩm',point:'chỉ sản phẩm',turn:'quay đầu',startle:'giật mình',listen:'nghe và gật đầu'};
  const rules=[
   ['startle',/giật (?:bắn |nảy )?mình|choàng tỉnh|hết hồn/u],
   ['nap',/ngủ gật|gật gù buồn ngủ|gục (?:đầu )?(?:xuống |trên )?bàn/u],
   ['study',/ngồi (?:vào bàn |ở bàn )?(?:học|viết|chép|làm bài)|(?:viết|chép) bài/u],
+  ['remove',/(?:tháo|bỏ|gỡ) (?:chiếc |đôi |cặp )?tai nghe/u],
   ['buds',/(?:đeo|nhét|gắn) (?:chiếc |đôi |cặp )?tai nghe/u],
   ['point',/chỉ (?:tay )?(?:vào|về phía) (?:sản phẩm|tai nghe|tuýp|chai|hộp)/u],
   ['show',/(?:cầm|giơ|đưa) (?:trên tay |lên |chiếc |cái )?(?:sản phẩm|tai nghe|tuýp|chai|hộp)/u],
@@ -360,7 +361,12 @@ const Acting212=(()=>{
    const change=/giật (?:bắn |nảy )?mình|choàng tỉnh|hết hồn|hết pin/u.exec(text);
    const hit=change&&!/(?:chẳng|không|chưa|khỏi)[^.!?,]{0,35}hết pin/.test(text)?mocTu15(text,change.index,l):null;
    const a={key,start,stop,ci,who:p.ten,hit,side:prev?.side===1?-1:1,photo:key==='point'||key==='show'?photo:null};
-   if(key==='nap'&&kind==='startle')a.wake=true;
+   if(kind==='turn'){
+    a.look=true;
+    if(bedroom&&!speaker&&/(?:bố|ba|cha|mẹ|má) (?:đang )?đứng.{0,18}cửa/u.test(text)&&!/(?:không|chưa|chẳng) thấy/.test(text))
+     a.door=/(?:mẹ|má) (?:đang )?đứng/.test(text)?'me':'bo';
+   }
+   if(key==='nap'&&kind==='startle'){a.wake=true;prev.hold213=true;}
    (p.acts212??=[]).push(a);prev=a;
    for(const s of shots){s.act212=a;s.ai=[p.ten];s.k='trung';delete s.beat21}
   }
@@ -369,7 +375,7 @@ const Acting212=(()=>{
  function beat(a,t){
   const u=t-a.start,f=u/(a.stop-a.start),z=a.hit==null?-10:t-a.hit;
   const jump=mem(z/.11)*(1-mem((z-.16)/.47));
-  const nod=mem((f-.18)/.49)*(1-mem((f-.72)/.22));
+  const nod=mem((f-.18)/.49)*(a.hold213?1:1-mem((f-.72)/.22));
   const sleep=a.key==='nap'?(a.wake?1-mem(z/.15):nod):0;
   return {u,f,jump,sleep};
  }
@@ -387,13 +393,15 @@ const Acting212=(()=>{
    // In bed coordinates +Z faces the overhead lens. Rest elbows on the mattress.
    d.hong=.665;d.y=0;d.than=[.025,0,0];d.dau=[.15-.19*j,.055*Math.sin(u*2),-.06+.04*v];
    d.botT=[-.14,.1,.08,0];d.botP=[.13,.22,.16,0];
-   const h=.38+.015*v-.09*j;
+   const turn=a.look?mem(f/.35):0;
+   d.dau[1]+=.79*turn;d.dau[0]-=.16*turn;
+   const h=.38+.015*v-.09*j-.115*turn;
    hands([.125,h,.414],[-.125,h+.018*Math.sin(9*u),.414]);
   }else if(k==='nap'||k==='study'){
    d.hong=.425;d.botT=[-.12,.09,.31,0];d.botP=[.12,.09,.31,0];
    d.than=[.11+.33*sleep-.17*j,0,0];d.dau=[.14+.29*sleep-.24*j,.08*v,.12*sleep];
    hands([.103+.049*Math.sin(5*u),.373+.009*Math.sin(18*u),.327],[-.19,.36,.29]);
-  }else if(k==='buds'){
+  }else if(k==='buds'||k==='remove'){
    const lift=mem(f/.43)*(1-mem((f-.62)/.33));
    d.dau=[.045,0,.045*Math.sin(5*u)];
    hands([.32,.28+.48*lift,.13],[-.32,.28+.48*lift,.13]);
@@ -411,6 +419,7 @@ const Acting212=(()=>{
  function face(p,t){
   const a=state(p,t);if(!a)return {};
   const {jump,sleep,u}=beat(a,t);
+  if(a.look)return {nx:.72*mem(u/.17),ny:.45-.53*mem(u/.22),shock:u>.25};
   if(jump>.22)return {shock:true,nx:0,ny:-.18,nham:0};
   if(a.key==='nap')return {nham:sleep,ny:.62};
   if(['bed','study'].includes(a.key))return {ny:.59,nx:.18*Math.sin(u*3)};
@@ -430,7 +439,9 @@ const Acting212=(()=>{
   const ink='#202442';
   g.save();
   n.balo=false;n.do=null;
-  if(bed){
+  if(a.door&&f>.42){
+   Continuity213.door(g,a.door,u,(f-.42)/.58,box,grad);
+  }else if(bed){
    box(0,0,W,H,0,grad(0,H,'#26294f','#6569a9'));
    for(let i=0;i<14;i++)box(20+i*81,0,35,H,0,'#b9deef15');
    box(0,0,W,383,0,grad(0,383,'#342444','#815775'));
@@ -443,6 +454,7 @@ const Acting212=(()=>{
    N.anh(N.tS,n.ao||aoCua(n.vai));
    g.drawImage(N.ve(cam,d,n.mat(),{vien:4,khongBaLo:1,vai:VAI[n.vai]||VAI.nam,phong:null,
      L:[-.3,-.52,-.8],MS:b.MS,MB:b.MB,RIM:b.RIM,RD:[.75,.5,.45],non:n.non}),0,0);
+   Continuity213.wear(g,cam,[n],t);
    const y=1660+4*Math.sin(2*u);
    box(-40,y,1160,480,60,grad(y,350,'#557bb9','#1e366b'));
    for(let i=0;i<7;i++)line(i*182,y+16,i*182-58,1930,14,'#23397066');
@@ -457,6 +469,7 @@ const Acting212=(()=>{
    for(const side of [-1,1])for(let i=0;i<3;i++)box(side*w/2-22,-26+i*21,44,19,9,'#ffc2a3');
   }else{
    veCanh(S,g,cam,[n],t,{mo:4,vien:4});
+   if(k!=='buds'&&k!=='remove')Continuity213.wear(g,cam,[n],t);
    if(desk){
     const y=1595;
     box(0,y,W,450,0,grad(y,350,'#dfad75','#a76443'));
@@ -478,8 +491,8 @@ const Acting212=(()=>{
      line(tip,y+66,tip-7,y+51,8,ink);
      line(grip[0]-13,grip[1]+4,grip[0]+9,grip[1]-4,16,'#f7b691');
     }
-   }else if(k==='buds'){
-    const lift=mem(f/.43),ear=side=>at(cong(d.J[2],nv(cv(d.HM),[side*.253,-.05,.075])));
+   }else if(k==='buds'||k==='remove'){
+    const lift=k==="remove"?1-mem((f-.62)/.33):mem(f/.43),ear=side=>at(cong(d.J[2],nv(cv(d.HM),[side*.253,-.05,.075])));
     for(const [side,hand] of [[1,A],[-1,B]]){
      const e=ear(side),x=tr(hand[0],e[0],lift),y=tr(hand[1],e[1],lift);
      g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x,y+320,head[0],1580);g.lineWidth=7;g.strokeStyle=ink;g.stroke();
@@ -489,13 +502,86 @@ const Acting212=(()=>{
    }else if(a.photo){
     const im=anhSanPham.get(a.photo.id);
     if(im){
-     const size=Math.min(275/im.width,225/im.height),w=im.width*size,h=im.height*size;
+     const size=Math.min(356/im.width,307/im.height),w=im.width*size,h=im.height*size;
      g.shadowBlur=10;g.shadowColor='#17223988';
-     g.drawImage(im,A[0]-w/2,A[1]-h+38,w,h);
+     g.drawImage(im,A[0]-w*.38,A[1]-h+44,w,h);
+     g.shadowBlur=0;box(A[0]-30,A[1]-23,67,26,13,'#ffbf96');
     }
    }
   }
   g.restore();
  }
  return {plan,pose,face,render,names};
+})();
+
+// Absolute-time events keep preview, seeks and parallel render chunks identical.
+const Continuity213=(()=>{
+ function plan(tl,lines){
+  const events=new Map(),counts=new Map();
+  for(const c of tl.canh)for(const p of Object.values(c.P)){
+   if(!events.has(p.ten))events.set(p.ten,[]);
+   p.buds213=events.get(p.ten);
+   for(const a of p.acts212||[])if(['buds','remove'].includes(a.key))
+    p.buds213.push({at:a.start+(a.stop-a.start)*(a.key==='buds'?.43:.62),on:a.key==='buds'});
+  }
+  for(const l of lines){
+   const {v,d,x,ci}=l,c=tl.canh[ci],p=c.P[x.ai];
+   const shots=tl.shots.filter(s=>s.ci===ci&&s.t1>v+.001&&s.t0<v+d-.001);
+   const s=shots[0];if(!s)continue;
+   if(s.sp){
+    const id=s.sp.id,num=(counts.get(id)||0)+1;counts.set(id,num);
+    const headset=/tai nghe/i.test(s.sp.label||'');
+    const detail=headset&&/halfsun/i.test(s.sp.label)&&/micro|nút điều khiển|mic\b/i.test(x.hien);
+    for(const q of shots)q.view213=detail?'mic':'full';
+    // Keep the actual photo for every CẬN, then cut back to the wearer.
+    if(headset&&num>=3&&shots.length===1&&d>=1.65&&!c.hai){
+     const at=v+.39*d;
+     const wearer=Object.values(c.P).find(a=>on(a,at)&&a.cho&&a.hien.some(([b,e])=>b<=at&&e>=v+d-.01));
+     if(wearer){
+      const tail={ci,t0:at,t1:s.t1,k:'trung',ai:[wearer.ten],style20:'story',use213:true};
+      s.t1=at;tl.shots.splice(tl.shots.indexOf(s)+1,0,tail);
+      if(p===wearer)p.noi.push([at,v+d]);
+     }
+    }
+   }else if(p&&!c.hai&&!c.sut15&&!s.act212&&!s.hands20&&!s.chu&&['trung','rong','can','nhom'].includes(s.k)&&
+     (x.e==='ngac'||/^(?:hả|ủa|gì cơ|đờ mờ)[!?., ]/i.test(x.hien))){
+    s.k='can';s.ai=[p.ten];s.punch213=true;s.style20||='auto';
+   }
+  }
+  for(const c of tl.canh)for(const p of Object.values(c.P))p.noi.sort((a,b)=>a[0]-b[0]);
+ }
+ function on(p,t){return p.buds213?.findLast(e=>e.at<=t)?.on}
+ function wear(g,cam,L,t){
+  for(const {d,p} of L){
+   if(!on(p,t))continue;
+   const project=j=>pj(cam,raNgoai(d,j)),head=project(d.J[2]);
+   const chest=project(cong(d.J[1],nv(cv(d.TM),[0,-.09,.18])));
+   const r=Math.abs(head[1]-chest[1])*.044;
+   if(!(r>1&&r<110))continue;
+   g.save();g.strokeStyle='#202442';g.lineWidth=r*.26;g.lineCap='round';
+   for(const side of [-1,1]){
+    const [x,y]=project(cong(d.J[2],nv(cv(d.HM),[side*.253,-.05,.075])));
+    if(Math.abs(x-head[0])<r*5)continue;
+    g.beginPath();g.moveTo(x,y);g.quadraticCurveTo(x,y+r*12,chest[0],chest[1]);g.stroke();
+    g.beginPath();g.arc(x,y,r,0,2*Math.PI);g.fillStyle='#2bc4d3';g.fill();g.stroke();
+    g.beginPath();g.arc(x-r*.22,y-r*.29,r*.29,0,2*Math.PI);g.fillStyle='#edffff';g.fill();
+   }
+   g.beginPath();g.moveTo(...chest.slice(0,2));g.lineTo(chest[0]+r,chest[1]+r*9);g.stroke();g.restore();
+  }
+ }
+ function door(g,role,u,f,box,grad){
+  const z=mem(f),b=BUOI.dem,N=KN.N;
+  box(0,0,W,H,0,grad(0,H,'#252441','#514e74'));
+  box(109,369,862,1580,12,'#30263c');box(144,404,792,1540,0,grad(404,1500,'#ffe6b2','#ffbe74'));
+  box(144,1650,792,290,0,'#9b6556');
+  const d=dien(t=>({...dung(t),yaw:Math.PI,x:0,y:0,z:3,dau:[.08+.13*z,.12-.19*z,.08],ikT:[-.36,.32,.04,-1,-.5,0]}),u);
+  const cam={x:0,y:1.05,z:0,f:1930+240*z,hor:1230};
+  N.anh(N.tS,aoCua(role));
+  g.drawImage(N.ve(cam,d,matVai(role,'lanh',{ny:.34,nham:Math.max(0,1-Math.abs(f-.68)*14)}),
+    {vien:5,khongBaLo:1,vai:VAI[role],phong:null,L:[-.25,-.3,-.9],MS:b.MS,MB:b.MB,RIM:[1,.83,.55],RD:[.75,.5,.45]}),0,0);
+  const x=330+436*mem(f/.67);
+  box(x,404,936-x,1540,0,grad(400,1500,'#885343','#472d35'));
+  box(x,404,14,1540,0,'#ffc681');box(x+30,1240,52,52,26,'#ffc97b');
+ }
+ return {plan,wear,door,on};
 })();
