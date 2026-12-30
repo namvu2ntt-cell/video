@@ -64,11 +64,11 @@ canvas#c{width:auto;background:#17130f}#anhs{display:grid;grid-template-columns:
 <div style="background:#fffaf0;border:1px solid #dbcda9;border-radius:14px;padding:12px 16px;margin:12px 0">
 <label for=style20>Phong cách video · Chibi 3D</label>
 <select id=style20 style="width:100%;margin:6px 0">
-<option value=auto>V2.2 · Tự chọn theo từng câu</option>
-<option value=explainer>V2.2 · Minh họa sản phẩm</option>
-<option value=story>V2.2 · Kể chuyện tự nhiên</option>
-<option value=comedy>V2.2 · Hài Gen Z</option>
-<option value=fast>V2.2 · TikTok nhanh</option>
+<option value=auto>V2.3 · Tự chọn theo từng câu</option>
+<option value=explainer>V2.3 · Minh họa sản phẩm</option>
+<option value=story>V2.3 · Kể chuyện tự nhiên</option>
+<option value=comedy>V2.3 · Hài Gen Z</option>
+<option value=fast>V2.3 · TikTok nhanh</option>
 <option value=classic>V1.5 · Bản cũ</option>
 </select>
 <p id=hint20 aria-live=polite style="margin:0"></p>
@@ -130,13 +130,18 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 <textarea id=amBatch aria-label="Dán nhiều kịch bản Anime" rows=9 style="width:100%;height:240px" placeholder="TÊN: Phim thứ nhất&#10;CẢNH: lớp học | Nam&#10;Nam: Chào cả lớp!&#10;&#10;TÊN: Phim thứ hai&#10;CẢNH: sân trường | Linh&#10;Linh: Tan học rồi!"></textarea>
 <button type="button" id="spBatch">Gắn ảnh bước 2 cho cả loạt</button>
 <p role=status id=spBatchMsg></p>
+<label><input type=checkbox id=vary23 checked> Đổi tạo hình và góc máy giữa các phim</label>
+<label><input type=checkbox id=draw23 checked> Tự vẽ nhân vật, cảnh và đồ còn thiếu</label>
+<p>Giữ trang phục đã mô tả. Màu chấm là màu áo. Hình thiếu dùng Workers AI và được lưu trên trình duyệt này. Ảnh sản phẩm dùng chung vẫn do bạn chọn.</p>
+<div class=hang><button type=button id=review23>Kiểm tra cả loạt</button><button type=button id=shuffle23>Đổi dàn vai</button></div>
+<div id=report23 aria-live=polite></div>
 <p role=status id=amCount></p>
 <button class="chinh rong" type=button id=amSend>Tạo tất cả</button>
 <div id=amList></div></details>
 </section>
 <section data-b=4><h2>Phim của bạn</h2><p class=maytinh>Phim dựng trên máy chủ, tắt trang vẫn chạy tiếp.</p><div id=viec hidden><b id=viect></b><span id=viecs></span><i></i></div><div id=ds><p>Đang tải…</p></div></section>
 </div></main><div id=nhac_ role=status></div>
-<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=213"></script><script src="/am/may.js?v=220"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
+<script src=/am/nguoi3d.js></script><script src="/am/mat.js?v=21"></script><script src=/am/canh.js></script><script src=/am/phong.js></script><script src=/am/phongtro.js></script><script src=/am/nha.js></script><script src=/am/dien.js></script><script src=/am/vai.js></script><script src=/am/quanmi.js></script><script src=/am/do_vat.js></script><script src=/am/kho.js></script><script src="/am/canh_duhoc.js?v=thpt2"></script><script src=/am/canh_cotich.js></script><script src=/am/canh_cu.js></script><script src=/am/canh_them.js></script><script src=/am/cam_tay.js></script><script src=/am/khuon.js></script><script src=/am/cam_tay2.js></script><script src=/am/canh_khuon.js></script><script src=/am/hinh_do.js></script><script src=/am/dien_vien.js></script><script src="/am/motion20.js?v=230"></script><script src="/am/may.js?v=230"></script><script src=/am/ghep_vai.js></script><script src=/am/ve_them.js></script>
 <script>
 (()=>{
 const $=i=>document.getElementById(i),noi=s=>{const n=$('nhac_');n.textContent=s;n.classList.add('hien');clearTimeout(n.h);n.h=setTimeout(()=>n.classList.remove('hien'),3200)}
@@ -528,7 +533,109 @@ async function applyImage(batch){
   }
   flush();return parts;
  }
+ const vary=$('vary23'),draw=$('draw23'),review=$('review23'),report=$('report23'),shuffle=$('shuffle23');
+ let start23=Number(nho('amSeed23'))||Math.floor(Math.random()*10000)+1;
+ let prepared=null;
+ const cacheKey='amLibrary23';
+ function settings23(){return JSON.stringify([che,style20(),vary.checked,draw.checked,start23])}
+ function audit23(rows){
+  const seen=new Set(),spoken=new Set();
+  for(const [i,r] of rows.entries()){
+   if(!/^TÊN(?: PHIM)?\s*:/i.test(r.script)||!r.title)throw Error('Bài '+(i+1)+' cần bắt đầu bằng TÊN: và tên phim.');
+   const clean=r.script.replace(Cast23.tag,'').trim(),prev=r.script.match(Cast23.tag)?.[1];
+   let k,clash=false;
+   for(let z=0;z<32;z++){
+    const seed=prev||((start23+i+z)%10000000+1);
+    r.script=vary.checked?clean.replace(/^[^\n]+/,line=>line+'\n#CAST23 '+seed):clean;
+    k=docKB(r.script,tuy());
+    clash=k.cast23?.some(v=>seen.has(v.signature));
+    if(!clash||prev||!k.cast23?.some(v=>!v.fixed&&seen.has(v.signature)))break;
+   }
+   for(const v of k.cast23||[])seen.add(v.signature);
+   r.missing=k.thieu;r.summary=k.loi.map(l=>l.loi).join(' ');
+   const voice=bo(r.summary).replace(/[^\p{L}\d]/gu,'');
+   r.notes=[...k.bao,...(k.thieuAnh||[]).map(name=>'Chưa gắn ảnh '+name),...k.thieu.map(a=>'Thiếu '+a.ten)];
+   if(!k.loi.length)r.notes.push('Chưa có lời kể hoặc thoại');
+   if(clash)r.notes.push('Có tạo hình trùng với bài trước. Đổi mô tả vai nếu cần.');
+   if(spoken.has(voice))r.notes.push('Lời trùng với một bài trước');
+   spoken.add(voice);
+   r.scenes=k.canh.map(c=>KHO[c.id]?.ten).filter((s,j,a)=>s&&s!==a[j-1]);
+   r.cast=k.cast23||[];
+  }
+ }
+ function display23(rows){
+  report.replaceChildren();
+  for(const [i,r] of rows.entries()){
+   const card=document.createElement('div');
+   card.style.cssText='padding:10px 0;border-bottom:1px solid #ded7c5;font-size:14px';
+   const head=document.createElement('b');head.textContent=(i+1)+'. '+r.title;card.append(head);
+   const bg=document.createElement('div');bg.textContent=r.scenes.join(' → ');card.append(bg);
+   for(const v of r.cast){
+    const chip=document.createElement('span'),dot=document.createElement('i');
+    dot.style.cssText='display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:4px;border:1px solid #0002';
+    dot.style.backgroundColor=v.color||'#aaa';
+    chip.append(dot,v.name+(v.fixed?' (giữ mẫu)':'')+'   ');card.append(chip);
+   }
+   const note=document.createElement('div');note.style.color=r.notes.length?'#994220':'#286045';
+   note.textContent=r.notes.length?r.notes.join(' · '):'Đã nhận diện nhân vật và cảnh';
+   card.append(note);report.append(card);
+  }
+ }
+ async function prepare23(){
+  if(busy||dangve||dangtuve||$('spBatch').disabled)throw Error('Đợi thao tác đang chạy hoàn tất.');
+  const snapshot=script211(box),settings=settings23(),rows=split(snapshot);
+  if(!rows.length)throw Error('Dán kịch bản trước.');
+  if(prepared?.snapshot===snapshot&&prepared.settings===settings&&!prepared.retry)return prepared.rows;
+  busy=true;box.readOnly=true;btn.disabled=review.disabled=shuffle.disabled=true;
+  const extra=new Map(),missing=new Map(),failed=[];
+  let cached=[];
+  try{
+   audit23(rows);display23(rows);
+   if(draw.checked){
+    try{cached=JSON.parse(nho(cacheKey)||'[]').filter(a=>typeof a?.[1]==='string')}catch{}
+    const library=new Map(cached),key=x=>JSON.stringify([x.loai,x.ten,x.bu||'']);
+    for(const r of rows)for(const x of r.missing){
+     const id=key(x);
+     if(library.has(id))extra.set(id,library.get(id));
+     else if(!missing.has(id))missing.set(id,{x,summary:r.summary});
+    }
+    const queue=[...missing];
+    if(queue.length>12&&!confirm('Có '+queue.length+' hình mới. Tự vẽ tất cả bằng Workers AI?'))throw Error('Đã dừng trước khi vẽ.');
+    let done=0;
+    await Promise.all([0,1].map(async()=>{
+     while(queue.length){
+      const [id,{x,summary}]=queue.shift();
+      hint.textContent='Đang vẽ '+x.ten+' · '+done+'/'+missing.size;
+      let block;
+      try{const d=await api('/api/am/ve',{lenh:lenhVe([x],summary)});block=nhanVe(d.ve,x)}catch{}
+      if(block){extra.set(id,block);library.set(id,block)}
+      else failed.push(x.ten);
+      done++;
+     }
+    }));
+    if(missing.size)nho(cacheKey,JSON.stringify([...library].slice(-80)));
+    for(const r of rows){
+     const additions=r.missing.map(x=>extra.get(key(x))).filter(Boolean);
+     if(additions.length)r.script+='\n\n'+additions.join('\n\n');
+    }
+    if(extra.size)audit23(rows);
+   }
+   if(snapshot!==script211(box)||settings!==settings23())throw Error('Nội dung hoặc tùy chọn đã đổi. Kiểm tra lại.');
+   display23(rows);
+   hint.textContent=rows.length+' phim · '+extra.size+' hình bổ sung'+(failed.length?' · Chưa vẽ được '+failed.join(', '):'');
+   prepared={snapshot,settings,rows,retry:!!failed.length};return rows;
+  }finally{
+   busy=false;box.readOnly=false;btn.disabled=!box.value.trim();review.disabled=shuffle.disabled=false;
+   docKB(current211()||'TÊN: Phim',tuy());
+  }
+ }
+ review.onclick=()=>prepare23().catch(e=>hint.textContent=e.message);
+ shuffle.onclick=()=>{start23=(start23+11)%10000000;nho('amSeed23',String(start23));vary.checked=true;
+  load211(box,script211(box).replace(/^#CAST23 \d+[ \t]*\r?\n/gm,''));count();review.onclick()};
+ for(const input of [vary,draw])input.onchange=count;
+
  function count(){
+  prepared=null;report.replaceChildren();
   const rows=split(box.value);
   hint.textContent=rows.length?rows.length+' kịch bản · '+rows.map(r=>r.title||'Thiếu tên').join(' • '):'';
   btn.disabled=busy||!rows.length;nho(draft,script211(box));
@@ -558,22 +665,23 @@ async function applyImage(batch){
   if(busy||btn.disabled)return;
   if($('spBatch').disabled)return noi('Đợi gắn ảnh xong rồi gửi cả loạt.');
   if(dangve||dangtuve)return noi('Chờ vẽ thử xong rồi gửi cả loạt.');
-  const snapshot=script211(box),rows=split(snapshot),opt={che,style:style20(),nhac:$('nhac').value,giong_ke:$('giongke').value};
+  let rows;try{rows=await prepare23()}catch(e){hint.textContent=e.message;return}
+  const snapshot=script211(box),settings=settings23(),opt={che,style:style20(),nhac:$('nhac').value,giong_ke:$('giongke').value};
   if(!rows.length)return;
-  const warnings=[];btn.disabled=true;
+  const warnings=[];busy=true;btn.disabled=review.disabled=shuffle.disabled=true;
   try{
    for(const [i,r] of rows.entries()){
     const fail=s=>{throw Error('Bài '+(i+1)+' · '+s)};
     if(!/^TÊN(?: PHIM)?\s*:/i.test(r.script)||!r.title)fail('Bắt đầu bằng TÊN: và tên phim.');
     if(r.script.length<20||r.script.length>40000||r.script.split(/^VẼ (?:ĐỒ|CẢNH|NGƯỜI)/m)[0].length>16000)fail('Kiểm tra độ dài kịch bản.');
     const k=docKB(r.script,tuy());try{check211(k);await napSanPham(k)}catch(e){fail(e.message)}if(!k.loi.length)fail('Thiếu câu thoại hoặc lời kể.');
-    if(k.bao.length||k.thieu.length)warnings.push(r.title+' · '+(k.bao[0]||'Có cảnh hoặc đồ vật chưa có sẵn'));
+    if(r.notes.length)warnings.push(r.title+' · '+r.notes.join(' · '));
    }
   }catch(e){hint.textContent=e.message;return}
-  finally{btn.disabled=false;docKB(current211()||'TÊN: Phim',tuy())}
-  if(snapshot!==script211(box))return noi('Kịch bản vừa đổi, hãy kiểm tra lại.');
+  finally{busy=false;btn.disabled=review.disabled=shuffle.disabled=false;docKB(current211()||'TÊN: Phim',tuy())}
+  if(snapshot!==script211(box)||settings!==settings23())return noi('Kịch bản vừa đổi, hãy kiểm tra lại.');
   if(!confirm('Gửi '+rows.length+' phim Anime riêng với cùng chế độ, phong cách, giọng kể và nhạc đã chọn?'+(warnings.length?'\nCó thể dùng hình thay thế. Kiểm tra trước khi gửi.\n'+warnings.slice(0,5).join('\n'):'')))return;
-  busy=true;btn.disabled=true;box.readOnly=true;
+  busy=true;btn.disabled=review.disabled=shuffle.disabled=true;box.readOnly=true;
   jobs=jobs.filter(x=>!x.done&&!x.error);
   let sent=0;
   try{
@@ -581,13 +689,13 @@ async function applyImage(batch){
     hint.textContent='Đang gửi '+(sent+1)+'/'+rows.length+'. Giữ trang mở đến khi gửi xong.';
     const d=await api('/api/am/tao',{...opt,script:r.script});
     if(!d.id)throw Error('Chưa nhận được mã phim');
-    jobs.push({title:r.title,id:d.id});save();show();sent++;
+    jobs.push({title:r.title,id:d.id});save();show();sent++;start23=(start23+1)%10000000;nho('amSeed23',String(start23));prepared=null;
     load211(box,rows.slice(sent).map(x=>x.script).join('\n\n'));nho(draft,script211(box));
     if(sent<rows.length)await new Promise(res=>setTimeout(res,1500));
    }
    hint.textContent='Đã gửi đủ '+sent+' phim. Có thể đóng trang và xem lại ở Phim của bạn.';
   }catch(e){hint.textContent='Đã gửi '+sent+'/'+rows.length+'. '+e.message+'. Kiểm tra Phim của bạn trước khi gửi lại phần còn trong ô.'}
-  finally{busy=false;box.readOnly=false;btn.disabled=!box.value;poll()}
+  finally{busy=false;box.readOnly=false;review.disabled=shuffle.disabled=false;btn.disabled=!box.value;poll()}
  };
  load211(box,nho(draft)||'');box.oninput=count;count();show();
  if(box.value||jobs.some(j=>!j.done&&!j.error))$('amMany').open=true;

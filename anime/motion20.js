@@ -2,7 +2,7 @@
 const Motion20=(()=>{
  const rules=[
   ['paper',/xé (?:lấy )?(?:(?:một |1 )?nửa|(?:tờ |khăn )?giấy)/gu],
-  ['wash',/(?:nhúng|giặt|vò) (?:chiếc |cái )?áo/gu],
+  ['wash',/(?:nhúng|giặt|vò) (?:chiếc |cái |đống |bộ )?(?:quần áo|áo quần|áo|đồ(?! (?:chơi|điện)))/gu],
   ['tooth',/(?:đánh|chải) răng/gu],
   ['remote',/(?:bật|chỉnh|mở) (?:máy lạnh|điều h[oò]a)/gu],
   ['spray',/xịt (?:thơm phòng|phòng|khử mùi)/gu],
@@ -31,8 +31,8 @@ const Motion20=(()=>{
      if(idx>last&&coTu(pre,name)){last=idx;p=a}
     }
     if(x.nguoi?.some(a=>a.ten===p.ten&&(a.do||a.cu15))||
-       p.vat.filter(a=>a[0]<=v).at(-1)?.[1]||p.ev.some(e=>e.t>=v-.36&&e.t<end&&e.cu.length))continue;
-    const start=Math.max(v,h.at-.32,p.props20?.at(-1)?.stop||0);
+       p.vat.filter(a=>a[0]<=v).at(-1)?.[1]||p.ev.some(e=>e.t>=v-.36&&e.t<end&&e.cu.some(k=>k!=='ngồi'||h.key!=='wash')))continue;
+    const start=Math.max(v,h.key==='wash'?Math.min(h.at-.32,end-1.35):h.at-.32,p.props20?.at(-1)?.stop||0);
     const stop=Math.min(end,hits[j+1]?hits[j+1].at-.25:h.at+3.6);
     if(stop-start<.55)continue;
     (p.props20??=[]).push({key:h.key,start,stop,temp:text.match(/(1[6-9]|2\d|30)\s*(?:độ|°)/)?.[1]});
