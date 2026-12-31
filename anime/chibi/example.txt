@@ -1,0 +1,16 @@
+TÊN: Bí mật của Minh
+CẢNH: sân trường | Linh, Minh
+Linh (ngạc nhiên): Minh, cậu đổi điện thoại à?
+Minh (lắc đầu): Đâu, sao thế?
+CẢNH: phòng tắm | Minh
+[Minh: soi gương]
+KỂ: Bí mật nằm trong phòng tắm.
+CẬN: Gel tẩy tế bào chết [sp_ba1bd8f7e86c4f9b93b3_100]
+KỂ: Tuýp gel tẩy tế bào chết này nè.
+[Minh: xoa gel]
+KỂ: Xoa nhẹ thôi nhé.
+[Minh: rửa mặt]
+KỂ: Rồi rửa sạch.
+CẢNH: lớp học | Linh, Minh
+Linh (cười): Ý tớ là cậu quên tắt bộ lọc!
+Minh (giật mình): Ơ, thế hả?

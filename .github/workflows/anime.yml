@@ -59,6 +59,9 @@ jobs:
           python -m venv ~/venv
           ~/venv/bin/pip install -r ke_chuyen/requirements.txt
           ~/venv/bin/pip install vieneu==3.8.7 tokenizers==0.22.2 huggingface-hub==1.33.0 --extra-index-url https://download.pytorch.org/whl/cpu
+      - name: Chibi 3D dependencies
+        if: fromJSON(inputs.job).style == 'chibi4'
+        run: ~/venv/bin/python -m pip install -r anime/chibi/requirements.txt
       - name: Doc loi
         env:
           JOB: ${{ inputs.job }}
@@ -116,6 +119,9 @@ jobs:
         run: |
           bash .github/cai_goi.sh
           for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
+      - name: Chibi 3D dependencies
+        if: fromJSON(inputs.job).style == 'chibi4'
+        run: python3 -m pip --disable-pip-version-check install -r anime/chibi/requirements.txt --break-system-packages
       - name: Ve hinh
         run: |
           # lỡ mất bộ vẽ hoặc bị treo thì vẽ lại khúc này bằng bộ vẽ kia

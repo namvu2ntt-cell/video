@@ -33,6 +33,9 @@ jobs:
         run: |
           bash .github/cai_goi.sh
           for i in 1 2 3; do timeout 90 pip install -q numpy playwright --break-system-packages && break; done
+      - name: Chibi 3D dependencies
+        if: fromJSON(inputs.job).style == 'chibi4'
+        run: python3 -m pip --disable-pip-version-check install -r anime/chibi/requirements.txt --break-system-packages
       - name: Ve
         env:
           JOB: ${{ inputs.job }}

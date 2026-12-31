@@ -1,0 +1,311 @@
+// Shared between the editor and the Node runner. No service or model calls.
+const Studio4 = (() => {
+  const cast = [
+    "Huy",
+    "Minh",
+    "Khánh",
+    "Dũng",
+    "Nam",
+    "Linh",
+    "Trang",
+    "My",
+    "An",
+    "Mai",
+  ];
+  const voices = [
+    "Hải Đăng",
+    "Thiện Minh",
+    "Quốc Tuấn",
+    "Hải Đăng",
+    "Minh Đức",
+    "Trúc Ly",
+    "Ngọc Huyền",
+    "Quỳnh Anh",
+    "Mai Anh",
+    "Ngọc Linh",
+  ];
+  const places = [
+    "lớp học|phòng học|trong lớp|bảng đen",
+    "sân trường|sân chào cờ",
+    "cổng trường|trước cổng",
+    "hành lang|dãy lớp",
+    "thư viện|phòng đọc",
+    "căng tin|căn tin|căng tin trường|nhà ăn",
+    "sân bóng rổ|sân thể dục|nhà thi đấu",
+    "phòng tắm|nhà tắm|nhà vệ sinh|bồn rửa",
+    "phòng ngủ|ký túc xá|phòng trọ",
+    "phòng khách|ghế sofa",
+    "nhà bếp|phòng bếp|gian bếp",
+    "cửa hàng|siêu thị|shop mỹ phẩm",
+    "công viên|vườn hoa",
+    "quán trà sữa|quán cà phê|quán cafe",
+    "trạm xe buýt|bến xe|điểm chờ xe",
+  ];
+  const moves = {
+    wash: "rửa mặt|tạt nước",
+    rub: "xoa mặt|xoa gel|mát xa|massage|tẩy tế bào|tẩy da chết",
+    cream: "bôi kem|thoa kem|chấm kem",
+    spray: "xịt nước hoa|xịt lên cổ|xịt thơm",
+    hair: "chải tóc|vuốt tóc",
+    brush: "đánh răng|chải răng",
+    mirror: "soi gương|nhìn gương",
+    wipe: "lau mặt|thấm khô",
+    drink: "uống nước|uống trà|hút trà",
+    eat: "ăn bánh|ăn cơm|cắn bánh",
+    phone: "gọi điện|nghe điện thoại|a lô",
+    type: "nhắn tin|bấm điện thoại|lướt điện thoại",
+    selfie: "chụp ảnh|tự sướng|selfie",
+    read: "đọc sách|đọc truyện|đọc bài",
+    write: "viết bài|chép bài|ghi bài",
+    sweep: "quét lớp|quét nhà|quét sân|trực nhật",
+    ball: "ném bóng|chơi bóng|bóng rổ",
+    give: "đưa quà|tặng quà|trao quà|đưa cho",
+    hold: "cầm sản phẩm|cầm chai|cầm tuýp|cầm lên|giơ sản phẩm",
+    look: "xem sản phẩm|ngắm sản phẩm|xem nhãn",
+    wave: "vẫy tay|chào bạn|xin chào",
+    point: "chỉ tay|chỉ vào",
+    raise: "giơ tay|xung phong",
+    clap: "vỗ tay|hoan hô",
+    heart: "thả tim|bắn tim|tạo tim",
+    cross: "khoanh tay|giận dỗi",
+    shrug: "nhún vai|bó tay",
+    think: "suy nghĩ|đắn đo|chống cằm",
+    shy: "ngại ngùng|đỏ mặt|xấu hổ",
+    cry: "khóc|rơi nước mắt",
+    shock: "giật mình|ngạc nhiên|sửng sốt|hết hồn",
+    laugh: "cười|vui vẻ|haha",
+    nod: "gật đầu|đồng ý",
+    shake: "lắc đầu|từ chối",
+    bow: "cúi chào|cúi đầu|xin lỗi",
+    jump: "nhảy lên|nhảy cẫng|bật nhảy",
+    run: "chạy bộ|chạy tới|chạy vào|chạy đi",
+    walk: "đi bộ|bước vào|đi tới|bước đi",
+    turn: "quay đầu|ngoảnh lại|quay lại",
+    talk: "nói chuyện|kể chuyện|trò chuyện",
+  };
+  const norm = (x) =>
+    String(x || "")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/đ/g, "d")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  const has = (s, keys) =>
+    keys
+      .split("|")
+      .some((x) => (" " + norm(s) + " ").includes(" " + norm(x) + " "));
+  const match = (s) => Object.keys(moves).find((k) => has(s, moves[k]));
+  const label = (x) => x.split("|")[0];
+  function parse(text, opt = {}) {
+    const lines = text
+      .normalize("NFC")
+      .split(/\r?\n/)
+      .map((s) => s.trim());
+    const role = new Map(),
+      used = new Set(),
+      bao = [],
+      loi = [],
+      thieuAnh = [];
+    let ten = "Chuyện ở trường",
+      nhac = "tat",
+      bai = "",
+      room = 0,
+      group = [],
+      scene = 0,
+      cue = "",
+      who = "",
+      photo = null,
+      hero = "",
+      fixed = false,
+      seed = 0;
+    for (const s of lines) {
+      const m = s.match(/^VAI:\s*(.+?)\s*=\s*(.+)$/iu);
+      if (m) role.set(norm(m[1]), m[2]);
+      if (/^#CAST23 \d+/.test(s)) seed = Number(s.split(" ")[1]) % 5 || 0;
+    }
+    function id(name) {
+      const key = norm(name);
+      if (typeof role.get(key) === "number") return role.get(key);
+      const kind = role.get(key) || name;
+      let n = cast.findIndex((x) => norm(x) === norm(kind));
+      const code = norm(kind).match(/^([ng])([1-5])$/);
+      if (code) n = Number(code[2]) - 1 + (code[1] === "g" ? 5 : 0);
+      if (
+        n < 0 ||
+        (role.has(key) &&
+          ["nam", "ban nam", "ban nu", "nu"].includes(norm(kind)))
+      ) {
+        const f =
+          has(kind, "nữ|gái|chị|mẹ|cô") ||
+          has(name, "ngọc|thảo|hương|phương|hà|trâm|vy|lan|nhi|hoa|thư");
+        const options = Array.from(
+          { length: 5 },
+          (_, i) => (f ? 5 : 0) + ((i + seed) % 5),
+        );
+        n = options.find((j) => !used.has(j)) ?? options[0];
+        if (!role.has(key))
+          bao.push(
+            name +
+              " dùng mẫu " +
+              cast[n] +
+              ". Có thể đổi bằng VAI: " +
+              name +
+              " = " +
+              cast[n],
+          );
+      }
+      used.add(n);
+      role.set(key, n);
+      return n;
+    }
+    for (const [i, line] of lines.entries()) {
+      if (
+        !line ||
+        /^(#|VAI:|VẼ |CHỮ BÌA:|NGUỒN:|ĐẾM:|BẢNG:|DẤU:|THẺ:|DANH SÁCH:|\+)/iu.test(
+          line,
+        )
+      )
+        continue;
+      if (/^(BÀI |BÌNH LUẬN GHIM:)/iu.test(line)) {
+        bai = lines.slice(i).join("\n");
+        break;
+      }
+      const m = line.match(/^([^:]{1,96}):\s*(.*)$/),
+        tag = m ? m[1].trim() : "",
+        val = m ? m[2] : line;
+      const type = tag.toUpperCase();
+      if (/^TÊN( PHIM)?$/.test(type)) {
+        ten = val;
+        continue;
+      }
+      if (type === "NHẠC") {
+        nhac = norm(val).replace(/ /g, "_");
+        continue;
+      }
+      if (type === "CẢNH") {
+        if (photo) throw Error("Cần một câu thoại sau dòng CẬN.");
+        const [place, names = ""] = val.split("|");
+        room = places.findIndex((p) => has(place, p));
+        if (room < 0) {
+          bao.push("Dòng " + (i + 1) + " · Dùng lớp học thay cho " + place);
+          room = 0;
+        }
+        group = names
+          .split(",")
+          .map((x) => x.trim())
+          .filter(Boolean);
+        group.forEach(id);
+        if (group.length > 2)
+          bao.push(
+            "Dòng " +
+              (i + 1) +
+              " · Mỗi góc chỉ hiện tối đa hai người, ưu tiên người nói và người diễn.",
+          );
+        scene++;
+        fixed = true;
+        cue = who = "";
+        continue;
+      }
+      if (type === "CẬN") {
+        if (photo) throw Error("Mỗi dòng CẬN cần một câu thoại theo sau.");
+        const p = val.match(/^(.*?)\s*\[(sp_[a-f0-9]{20})_(\d{1,3})\]$/);
+        if (!p) thieuAnh.push(val || "Sản phẩm");
+        photo = p
+          ? { id: p[2], name: p[1], size: Math.min(160, Math.max(35, +p[3])) }
+          : null;
+        continue;
+      }
+      if (type === "DIỄN" || type === "HÀNH ĐỘNG") {
+        const parts = val.split(":");
+        cue = parts.pop().trim();
+        who = (parts[0] || "").trim();
+        continue;
+      }
+      if (line.startsWith("[") && line.endsWith("]")) {
+        const parts = line.slice(1, -1).split(":");
+        cue = parts.pop().trim();
+        who = (parts[0] || "").trim();
+        continue;
+      }
+      if (!val) continue;
+      const speaker = tag.split("(")[0].trim(),
+        note = tag.match(/\((.*?)\)/)?.[1] || "";
+      const narr = !tag || /^(KỂ|KẾT|DẪN|LỜI KỂ)$/i.test(speaker);
+      for (const phrase of tag ? [val] : val.split(/(?<=[.!?])\s+/)) {
+        const words = phrase.replace(/\s*\|\s*/g, ". ").trim();
+        if (!words) continue;
+        if (!fixed) {
+          let found = places.findIndex((p) => has(words, p));
+          if (found < 0 && has(words, "rửa mặt|đánh răng|soi gương")) found = 7;
+          if (found >= 0 && room !== found) {
+            room = found;
+            scene++;
+          }
+        }
+        if (!tag) {
+          const found = cast.filter((x) =>
+            new RegExp("(^|[^\\p{L}])" + x + "(?!\\p{L})", "u").test(words),
+          );
+          if (found.length)
+            group = found.sort((a, b) => words.indexOf(a) - words.indexOf(b));
+        }
+        const name = narr ? who || group[0] || hero || "Huy" : speaker;
+        hero = name;
+        const lead = id(name),
+          actor = who ? id(who) : lead;
+        const ids = [...new Set([...group.map(id), lead, actor])];
+        const pair =
+          ids.length <= 2
+            ? ids
+            : [...new Set([lead, actor, ...ids])].slice(0, 2);
+        const action =
+          match(cue) ||
+          match(note) ||
+          match(words) ||
+          (photo ? "hold" : "talk");
+        if (cue && !match(cue))
+          bao.push(
+            "Dòng " +
+              (i + 1) +
+              " · Chưa có động tác “" +
+              cue +
+              "”, dùng " +
+              label(moves[action]),
+          );
+        loi.push({
+          loi: words,
+          giong: narr ? opt.giongKe || "Hải Đăng" : voices[lead],
+          name,
+          lead,
+          actor,
+          narr,
+          room,
+          scene,
+          ids: pair,
+          action,
+          photo,
+          sp: photo?.id,
+        });
+        cue = who = "";
+        photo = null;
+      }
+    }
+    if (photo) throw Error("Cần một câu sau dòng CẬN.");
+    return {
+      loi,
+      ten,
+      nhac,
+      bai,
+      bao,
+      thieuAnh,
+      thieu: [],
+      tuVe: [],
+      kieu: opt.kieu || "duhoc",
+      canh: loi.map((x) => ({ muc: [x] })),
+      cast23: [],
+    };
+  }
+  return { cast, voices, places, moves, parse, label };
+})();
+if (typeof module !== "undefined" && module.exports) module.exports = Studio4;

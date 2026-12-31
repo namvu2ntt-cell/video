@@ -39,6 +39,9 @@ def audio232(tl, music):
 def giong(job, tam):
     import dung_phim as D
     t0 = time.time(); os.makedirs(tam, exist_ok=True)
+    if job.get('style') == 'chibi4':
+        from chibi.pipeline import prepare
+        return prepare(job, tam, D, KHUC)
     with sync_playwright() as p:
         b, pg, loi = mo(p); kb = pg.evaluate(DOC, [job['script'], tuy(job)]); log('Phim:', kb['ten'], len(kb['loi']), 'câu. Lưu ý:', kb['bao'], loi)
         if not kb['loi']: raise RuntimeError('Kịch bản chưa có câu nào để đọc. Hãy xem kịch bản mẫu.')
@@ -62,8 +65,11 @@ def canh_treo():
             if time.time() - m[0] > m[1]: log(f'Bị treo {m[1]} giây, bỏ lượt này'); os._exit(3)
     threading.Thread(target=f, daemon=True).start(); return m
 def phan(tam, k):
-    nhip = canh_treo()
     d = json.load(open(f'{tam}/du_lieu.json', encoding='utf-8')); a, c = d['moc'][k], d['moc'][k + 1]; ra = f'{tam}/hinh_{k:03d}.mp4'; t0 = time.time()
+    if d['job'].get('style') == 'chibi4':
+        from chibi.pipeline import segment
+        return segment(d, a, c, ra)
+    nhip = canh_treo()
     with sync_playwright() as p:
         b, pg, loi = mo(p); pg.evaluate(DOC, [d['job']['script'], tuy(d['job'])]); pg.evaluate('([d,e])=>{dungKB(kb,d);ENV_=e}', [d['dai'], d['env']])
         f = subprocess.Popen([FF, '-v', 'error', '-y', '-f', 'image2pipe', '-c:v', 'mjpeg', '-framerate', str(FPS), '-i', '-', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:v', 'libx264', '-crf', '20', '-preset', 'veryfast', ra + '.t.mp4'], stdin=subprocess.PIPE)
@@ -83,6 +89,13 @@ XEM = '''async ([s,o,b])=>{const kb=docKB(s,o);if(kb.thieuAnh?.length)throw Erro
  const S=TL_.shots.filter(s=>s.t1-s.t0>.7).slice(0,60),V=kb.tuVe.slice(0,12),n=S.length+V.length,cot=6,w=360,h=640,a=cvs(cot*w,Math.ceil(n/cot)*h),g=a.getContext('2d');window.XT={S,V,cot,w,h,a,g};return{n:S.length,ve:V.map(v=>v.id),cot,tong:n,ten:kb.ten};}'''
 XEM1 = '''i=>{const{S,V,cot,w,h,g}=XT,x=i%cot*w,y=(i/cot|0)*h;if(i<S.length){const s=S[i];veKB(s.t0+(s.t1-s.t0)*.6);g.drawImage(C,x,y,w,h);}else{const v=V[i-S.length];if(v.loai==='nguoi')g.drawImage(anhVai(v.id,w,h),x,y,w,h);else if(v.loai==='do'){g.fillStyle='#efe3ce';g.fillRect(x,y,w,h);g.drawImage(anhVat(v.id,360),x,y+(h-w)/2,w,w);}else{xemCanh(v.id,undefined,1,0);g.drawImage(C,x,y,w,h);}}}'''
 def xem(job, out):
+    if job.get('style') == 'chibi4':
+        os.makedirs(out, exist_ok=True)
+        try:
+            from chibi.pipeline import preview
+            return ghi(out, preview(job, out))
+        except Exception as e:
+            return ghi(out, loi_(e))
     nhip = canh_treo(); os.makedirs(out, exist_ok=True); t0 = time.time()
     with sync_playwright() as p:
         b, pg, loi = mo(p); k = pg.evaluate(XEM, [job['script'], tuy(job), 0])

@@ -4,6 +4,7 @@ import PAGE from './page.html';
 import KC_PAGE from './ke_chuyen.html';
 import PH_PAGE from './phim_hay.html';
 import KT_PAGE from './kich_tinh.html';
+import CHIBI from './chibi.html';
 import AM_PAGE from './anime.html';
 import SUA_CANH from './sua_canh.html';     // bảng sửa từng cảnh
 import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu vào Ảnh, xem phim trong trang: dùng chung cho mọi trang
@@ -11,7 +12,7 @@ import CHUNG from './chung.html';           // thanh chuyển phần mềm, lưu
 const WF = 'render.yml';
 const KC_WF = 'ke-chuyen.yml';        // phim người que (kênh Chuyện du học)
 const PH_WF = 'phim-hay.yml';         // phim hoạt hình 2D, máy dựng ở kho kenhgt247/Phim-hay
-const amStyle = s => ['auto','story','comedy','fast','explainer','v3'].includes(s) ? s : 'classic';
+const amStyle = s => ['auto','story','comedy','fast','explainer','v3','chibi4'].includes(s) ? s : 'classic';
 const AM_WF = 'anime.yml';            // phim anime vẽ bằng code, máy dựng ở anime/
 const KT_WF = 'kich-tinh.yml';        // phim kịch tính (tổng tài, thần y, xuyên không), máy dựng ở tong_tai/
 const enc = new TextEncoder();
@@ -308,7 +309,7 @@ export default {
       return trang(PH_PAGE);
     }
     if (p === '/anime' || p === '/anime/') {
-      return trang(AM_PAGE);
+      return trang(AM_PAGE.replace('/* STUDIO4 */', () => CHIBI));
     }
     if (p === '/kich-tinh' || p === '/kich-tinh/') {
       return trang(KT_PAGE);
