@@ -57,6 +57,124 @@ const School45=(()=>{
  return {angles,ids,split:school.length};
 })();
 
+// Each set has its own blocking, palette and default camera.
+const World46=(()=>{
+ const sets=[
+ ['Cầu thang dãy A','chậu cây','cửa sổ, bảng thông báo','ghế chờ','c9e6dc'],
+ ['Hành lang khu B','cửa ra vào, ghế chờ, máy bán nước','bảng thông báo, cửa sổ','chậu cây','ffe1b1'],
+ ['Sân trường ngày mưa','tòa nhà, cây hoa, ghế đá','hàng rào, cây','THPT Lốp Trưởng','899cab'],
+ ['Lớp 12A bên cửa sổ','bàn dài, bục giảng','cửa sổ, bảng đen "12A"','quạt cây, kệ sách','ffefbf'],
+ ['Phòng thí nghiệm','tủ kính, bồn rửa, tủ kính','bảng đen "HÓA HỌC"','bàn dài, chậu cây','add7dc'],
+ ['Phòng mỹ thuật','kệ sách, bàn dài','tranh, tranh, tranh','chậu cây, đèn cây','ffcfbd'],
+ ['Khán đài sân bóng','ghế đá, ghế đá, ghế đá','cây, cột đèn','ĐỘI TUYỂN TRƯỜNG','87bba2'],
+ ['Góc sân tập tạ','máy tập, giá tạ, máy tập','gương, đồng hồ','loa, quạt cây','a6b5d0'],
+ ['Hội trường văn nghệ','loa, đàn piano, loa','rèm cửa #b23e55, rèm cửa #b23e55','chậu cây, loa','ffe2a2'],
+ ['Cổng phụ tan học','xe đạp, cổng, xe máy','cây hoa, hàng rào','THPT Lốp Trưởng','d4ae84'],
+ ['Phòng nam sinh mê bóng đá','giường #317e94, tủ quần áo','áp phích, cửa sổ','giá tạ, ghế chờ','b2d7f4'],
+ ['Phòng nữ sinh màu đào','bàn gương, giường #df8f93','rèm cửa, tranh','đèn cây, chậu cây','ffe0cd'],
+ ['Góc gaming đèn tím','loa, bàn máy tính, loa','áp phích','tủ kính, ghế chờ','644f87'],
+ ['Bàn skincare cạnh cửa sổ','tủ kính, bàn gương','cửa sổ, kệ treo tường','chậu cây, đèn cây','ffe5e7'],
+ ['Phòng ngủ nhỏ gác mái','kệ sách, giường #72998a','tranh, đèn tường','thùng hàng, quạt cây','efd1a4'],
+ ['Phòng trọ hai anh em','giường #344989, giường #cc7040','đồng hồ, lịch','tủ lạnh, quạt cây','c0cfd3'],
+ ['Góc học bài khuya','đèn cây, bàn làm việc, kệ sách','bản đồ, lịch','chậu cây, tủ kính','aa909c'],
+ ['Góc thay đồ đi học','giá treo quần áo, tủ quần áo','gương, đồng hồ','ghế chờ, thùng hàng','c6dcc5'],
+ ['Phòng tắm xanh bạc hà','bồn rửa, bồn tắm','gương, khăn treo','chậu cây, máy giặt','a9e5da'],
+ ['Bếp nhỏ phòng trọ','tủ lạnh, bếp, bồn rửa','tủ treo, cửa sổ','bàn ăn, thùng hàng','fff1ca'],
+ ['Quán trà sữa tan học','quầy, tủ kính','bảng giá','bàn cà phê, chậu cây','ffc6cf','TRÀ SỮA'],
+ ['Tiệm ăn vặt','lò nướng, quầy, tủ lạnh','bảng giá','bàn ăn, kệ hàng','ffdf96','ĂN VẶT'],
+ ['Quán net cuối phố','bàn máy tính, bàn máy tính, bàn máy tính','điều hòa','loa, máy bán nước','444674','GAME'],
+ ['Tiệm sách gần trường','kệ sách, quầy, kệ sách','tranh','kệ sách, chậu cây','dbb98d','NHÀ SÁCH'],
+ ['Đường đạp xe đi học','nhà, xe đạp, cây','hàng rào, cây hoa','','c0b69d'],
+ ['Trạm xe buýt','xe buýt, ghế đá','cột đèn, thùng rác','BẾN XE BUÝT','a4b8c4'],
+ ['Công viên ven hồ','cây, hồ nước, ghế đá','cây hoa, cột đèn','','98c484'],
+ ['Xe bánh mì đầu ngõ','nhà, quầy hàng, xe đạp','cây, thùng rác','BÁNH MÌ','dbb87b'],
+ ['Khu vui chơi buổi chiều','cầu trượt, đu quay','ghế đá, cây hoa','','e5ba89'],
+ ['Chợ đêm cuối tuần','lều, quầy hàng, lều','cột đèn, cây','CHỢ ĐÊM','827a8c']
+ ];
+ const ids=sets.map(([ten,back,wall,side,color,sign],i)=>{
+  const id='w46_'+i,out=[2,6,9].includes(i)||i>=24,night=[12,16,22,29].includes(i);
+  const L=['sau: '+back,...(out?['bên: '+wall]:['tường: '+wall,'bên: '+side,'trần: '+(night?'dây đèn':i===8?'đèn chùm':'đèn dài')])];
+  if(out?side:sign)L.push('biển: "'+(out?side:sign)+'" #257481');
+  const d=taoCanh(id,{ten,L,ngoai:out,tuong:'#'+color,san:out?'#'+color:i>=10&&i<18?'#b78261':'#c9beb0',kieu:i>=10&&i<18?'gỗ':'gạch',buoi:out?night?['dem','chieu','sang']:i===28||i===9?['chieu','sang','dem']:['sang','chieu','dem']:night?['nha','nhaSang']:['nhaSang','nha']},{thpt:true,goi:[ten.toLowerCase()],angle45:1+i*5%6});
+  d.dress46=i===6||i===7?1:i<10?0:i<20?3:2;
+  const build=d.dung;
+  d.dung=function(m,b){
+   build.call(this,m,b);this.ve_=null;
+   if(i===0||i===6)for(let j=0;j<9;j++){
+    const x=i===0?j*.32-1.4:-3,z=i===0?3.4:3.85+j*.27;
+    m.hop(x,0,z,i===0?x+.32:3,.18*(j+1),i===0?4.96:z+.27,j%2?'#c28a67':'#ffe3bc');
+   }
+   if(i===12||i===22)for(const y of [1.98,2.12,2.26])m.hop(-2.5,y,4.88,2.5,y+.045,4.9,y===2.12?'#4beeff':'#ef68de',6);
+   if([4,13,20].includes(i))for(let j=0;j<6;j++){
+    const x=-.45+j*.15,h=.91+j%3*.05;
+    m.hop(x,.75,4.42,x+.09,h,4.5,['#ed888f','#85c4cf','#ffc560'][j%3]);
+    m.hop(x+.01,h,4.43,x+.08,h+.05,4.49,'#fffafa');
+   }
+  };
+  return id;
+ });
+ return {ids};
+})();
+// Keep the identity used by the dialogue timeline independent of the costume.
+const Closet46=(()=>{
+ const faces=[
+ ['Bảo','Layer nâu hạt dẻ',8,'643b31',1.02],['Khoa','Hai mái đen · kính',9,'241c28',.99,1],['Sơn','Mullet xanh than',10,'24384a',1.04],['Đạt','Xoăn nâu đồng',11,'934a30',.96],['Quân','Đầu đinh · da ngăm',7,'29202a',1.05,0,1],
+ ['Kiên','Chải lệch · kính',5,'704239',1,1],['Hải','Tóc xù nâu đỏ',0,'7d3933',.97],['Lâm','Hai mái màu khói',9,'615972',1.03],['Tùng','Layer đen · kính',8,'211b25',.95,1],['Vinh','Xoăn đen · da ngăm',11,'221e2a',1.01,0,1],
+ ['Nhi','Tóc dài đen · kính',3,'211b25',.94,1],['Thư','Búi cao nâu',4,'6d3e31',.99],['Hân','Búi sau nâu đỏ',1,'813730',.93],['Trâm','Hai mái nâu · kính',9,'513231',.97,1],['Chi','Tóc dài tím khói',3,'594d68',1],
+ ['My','Búi cao đen · kính',4,'27222d',.95,1],['Diệp','Layer nâu đồng',8,'994f35',.98],['Yến','Búi sau đen · da ngăm',1,'201d23',.96,0,1],['Quỳnh','Tóc dài màu mật ong',3,'b9753e',.97],['Ngân','Tóc xoăn nâu · kính',11,'5b3635',.94,1]
+ ];
+ const clothes=[
+ ['Sơ mi trắng cà vạt','ca_vat','fafaff','232e50'],['Sơ mi thiên thanh','so_mi','aed7f8','273859'],['Blazer xanh than','vest','354669','21263b',1],['Sơ mi kem','so_mi','fff1ca','543a32',1],['Áo lớp xanh ngọc','stripe46','3ab6ac','18283d'],['Áo lớp tím','badge46','8272be','34354c'],['Sơ mi hồng phấn','ca_vat','ffd7d9','36294a',1],['Blazer rượu vang','vest','904557','292338',1],
+ ['Bóng đá đỏ số 7','seven46','d53542','252d42'],['Bóng rổ xanh số 12','team46','205cc4','192953'],['Thể dục trắng sọc','stripe46','f7f8ff','293b78'],['Thể thao cam','team46','ec7234','3b3543'],['Tập luyện xanh lá','seven46','167d62','273932'],['Thể thao đen sọc','stripe46','302f43','1f1b30'],['Áo đội vàng','badge46','fbc948','333557'],
+ ['Hoodie xanh biển','hood46','366fc3','242939',1],['Varsity đỏ đô','varsity46','992f46','365679',1],['Sweater sọc kem','stripe46','ffecbe','564533',1],['Hoodie tím','hood46','936abe','35334e',1],['Áo thun rộng và jeans','badge46','ffad74','476e9b'],['Varsity xanh rêu','varsity46','396658','293541',1],['Áo hoa mùa hè','hoa','c34e69','f3e1cc'],['Sweater hồng','badge46','ee92aa','50394e',1],
+ ['Đồ ngủ trăng sao','sleep46','474d89','383e75',1],['Bộ thun bạc hà','stripe46','93ded5','3b6767'],['Pijama hoa đào','hoa','ff9b9f','da7887',1],['Áo nhà màu be','tron','efce9b','815c49'],['Pijama xanh','sleep46','418cae','316586',1],['Áo thun sọc cam','stripe46','f39952','384259'],['Bộ ngủ tím nhạt','sleep46','af94d4','8669a9']
+ ];
+ function slot(id){
+  const key=gocCanh(id),d=KHO[key]||{};
+  if(d.dress46!=null)return d.dress46;
+  if(/bong_da_thpt|bong_ro_thpt|hs45_theduc/.test(key))return 1;
+  if(School45.ids.indexOf(key)>=School45.split||/^(phong_ngu|phong_tro|ky_tuc_xa|nha_ve_sinh|phong_tam|phong_giat)$/.test(key))return 3;
+  return d.thpt||key==='lop_hoc'?0:2;
+ }
+ function save(v){
+  v.tu=1;v.goi=undefined;v.id='tu_46_'+maBam(JSON.stringify(v));VAI[v.id]=v;return v.id;
+ }
+ function apply(kb,desc){
+  const school=kb.canh.some(c=>KHO[c.id]?.thpt||c.id==='lop_hoc');
+  for(const [j,[name,id]] of Object.entries(kb.vai).entries()){
+   const d=desc.get(bo(name))||'',p=VAI[id],base=vaiGoc(id);
+   const model=Number(d.match(/\[mẫu (\d+)\]/i)?.[1])-1,mode=d.match(/\[đồ (\d+)\]/i)?.[1];
+   if(!p||! /^(nam|nu|ban_nam2?|ban_nu2?)$/.test(base)||p.mat?.gia||p.mu||p.non||p.rau||p.tap||p._troc)continue;
+   if(mode==null&&!faces[model]&&(!school||/đồng phục|sơ mi|áo|quần|váy|hoodie|giày|dép|vest|đồ |trang phục/i.test(d)))continue;
+   const seed=(kb.ward46??kb.look43??0)+j*3, v={...p,goc:base,dress46:{seed,fixed:Number(mode)||0}};
+   if(faces[model]&&!!p.nu===(model>=10)){
+    const idx=(model+ (kb.look43||0))%10+(p.nu?10:0);
+    const [,label,toc,hex,sc,kinh=0,tan]=faces[idx];
+    Object.assign(v,{toc,toc_:doi2('#'+hex),sc,bang:0,mat:{...p.mat,kinh}});
+    if(tan)v.da=doi2('#c88a62');
+    const card=kb.cast23?.find(x=>x.name===name);
+    if(card)Object.assign(card,{look:label,shape:toc,hairColor:v.toc_[0],signature:JSON.stringify([idx,v.mat,mode])});
+   }
+   kb.vai[name]=save(v);
+   const row=kb.cast23?.find(x=>x.name===name);
+   if(row){
+    const looks=kb.canh.filter(c=>c.ds.includes(name)).map(c=>dress(v.id,c.id));
+    row.outfits=[...new Set(looks.map(key=>clothes[VAI[key].outfit46][0]))];
+    if(looks.length)row.color=VAI[looks[0]].ao[0];
+   }
+  }
+ }
+ function dress(id,scene){
+  const p=VAI[id],cfg=p?.dress46;if(!cfg)return id;
+  const group=slot(scene),start=[0,8,15,23][group],len=[8,7,8,7][group];
+  const i=clothes[cfg.fixed-1]?cfg.fixed-1:start+cfg.seed%len;
+  const key=id+'_o'+i;if(VAI[key])return key;
+  const [,aoK,a,q,taydai=0]=clothes[i];
+  VAI[key]={...p,id:key,outfit46:i,aoK,ao:doi2('#'+a),quan:doi2('#'+q),co:doi2(i%2?'#faf7ee':'#354365'),giay:doi2(i>=23?'#efbf85':i%2?'#292838':'#fafafa'),taydai,vay:p.nu&&i<8?.42:0,bung:i===19?.055:p.bung};
+  return key;
+ }
+ return {faces,clothes,apply,dress,slot};
+})();
 const NOI_={ // tên gọi trong kịch bản
  san_nha_que:['sân nhà quê','sân nhà','nhà quê','ngoài sân','sân nhà ở quê','quê nhà','ở quê','về quê'],nha_que_trong:['trong nhà','nhà quê, trong nhà','bếp nhà quê','bếp nhà','mâm cơm','bữa cơm','trong nhà quê','nhà mẹ'],van_phong:['văn phòng','phòng tư vấn','trung tâm tư vấn','trung tâm du học','công ty','phòng họp','phòng phỏng vấn','phòng làm việc'],san_bay:['sân bay','nhà ga sân bay'],may_bay:['máy bay','trên máy bay'],pho_dem:['phố đêm','phố đài loan','chợ đêm','đường phố','phố','ngoài đường','đài bắc'],cua_hang:['cửa hàng tiện lợi','cửa hàng','siêu thị','quán trà sữa'],ga_tau:['ga tàu','sân ga','ga tàu điện','tàu điện','chuyến tàu','bến xe'],lop_hoc:['lớp học','phòng học','thư viện','giảng đường'],cong_truong:['cổng trường','trường đại học','sân trường','trường học','khuôn viên trường'],xuong:['xưởng','nhà máy','kho hàng','xưởng làm việc','xưởng đài loan'],
  phong_giat:['phòng giặt','máy giặt','tiệm giặt','chỗ giặt đồ','nhà giặt'],nha_ba_chu:['nhà bà chủ','nhà bà chủ nhà','nhà chủ nhà','phòng khách','nhà cô chủ'],
@@ -230,7 +348,8 @@ const Set44=(()=>{
 function docKB(s,o={}){
  const set44=s.match(/^#SET44 ([0-9])[ \t]*\r?$/m);
 
- let hints3,cut42,look43;
+ let hints3,cut42,look43,ward46;
+ s=s.replace(/^#WARD46 (\d{1,2})[ \t]*\r?$/m,(_,key)=>{ward46=Number(key);return ''});
  // A film owns its casting key. Shot retries and scene changes never reroll it.
  s=s.replace(/^#LOOK43 (\d{1,8})[ \t]*\r?$/m,(_,key)=>{look43=Number(key);return ''});
  s=s.replace(/^#CUT42 (\d{1,8}) ([012]) (\[.*\])\r?$/m,(_,seed,level,json)=>{
@@ -241,7 +360,7 @@ function docKB(s,o={}){
  s=s.replace(/^#V3 (\[[0-9a-z",\[\] ]*\])\r?$/gm,(_,raw)=>{try{const a=JSON.parse(raw);if(Array.isArray(a))hints3=a}catch{}return ''});
  const seed23=s.match(Cast23.tag)?.[1],desc23=new Map();
  if(seed23)s=s.replace(Cast23.tag,'');
- s=s.normalize('NFC').replace(/^([^:\n]{1,60}:)(.+)$/gm,(_,label,body)=>label+body.replace(/\*\*([^*]+)\*\*/g,'*$1*')).replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={look43,cut42,hints3,style:o.style||'classic',thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
+ s=s.normalize('NFC').replace(/^([^:\n]{1,60}:)(.+)$/gm,(_,label,body)=>label+body.replace(/\*\*([^*]+)\*\*/g,'*$1*')).replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={ward46,look43,cut42,hints3,style:o.style||'classic',thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
  s=V_.con;kb.bao.push(...V_.loi);const bd=s.search(/^\s*BÀI ĐĂNG\s*:/im);if(bd>=0){kb.bai=s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i,'').trim();s=s.slice(0,bd);}
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
@@ -262,7 +381,7 @@ function docKB(s,o={}){
   else if(m=l.match(/^KHUNG\s*:\s*(.+)/i))kb.khung=m[1].split('|').map(x=>x.trim()).filter(Boolean).slice(0,2);
   else if(m=l.match(/^NHẠC\s*:\s*(.+)/i)){const x=bo(m[1]);kb.nhac=/tươi|vui|sáng/.test(x)?'tuoi_sang':/nhẹ/.test(x)?'nhe_nhang':/trầm|buồn|kịch/.test(x)?'tram_lang':/^[a-z0-9_]+$/.test(x)?x:'tram_lang';}
   else if(m=l.match(/^NGUỒN\s*:\s*(.+)/i))kb.nguon=m[1].trim();
-  else if(m=l.match(/^VAI\s*:\s*(.+)/i))m[1].split(/;/).forEach(p=>{const[a,b=a]=p.split('=').map(x=>x.trim());if(!a)return;desc23.set(bo(a),b);const g=b.match(/giọng\s+([^,]+)/i),gv=ghepVai(b,a),v=gv.id;if(gv.thieu)thieu('nguoi',gv.thieu);vai[a]=(VAI[v]||{}).tu?v:doiKieu(v,a);if(g)giong[a]=g[1].trim();if(c)c.doi=1;});
+  else if(m=l.match(/^VAI\s*:\s*(.+)/i))m[1].split(/;/).forEach(p=>{const[a,b=a]=p.split('=').map(x=>x.trim());if(!a)return;desc23.set(bo(a),b);const clean=b.replace(/\[(?:mẫu|đồ) \d+\]/gi,'').trim(),g=clean.match(/giọng\s+([^,]+)/i),gv=ghepVai(clean,a),v=gv.id;if(gv.thieu)thieu('nguoi',gv.thieu);vai[a]=(VAI[v]||{}).tu?v:doiKieu(v,a);if(g)giong[a]=g[1].trim();if(c)c.doi=1;});
   else if(m=l.match(/^NGƯỜI KỂ\s*:\s*(.+)/i)){const g=m[1].match(/giọng\s+([^,)]+)/i);if(g)gKe=g[1].trim();const t=m[1].replace(/,?\s*\(?giọng.*/i,'').trim();if(t&&!/^(lời dẫn|dẫn chuyện)$/i.test(t))ke=t;}
   else if(m=l.match(/^CẢNH\s*(?:\d+)?\s*[:.]\s*(.+)/i)){const[noi_,nguoi]=m[1].split('|');let q=timNoi(noi_.split('+')[0]);if(!q){q={id:c?c.id:o.kieu==='cotich'?'lang_da':'phong_tro'};bao(`chưa có cảnh "${noi_.trim()}", tạm dùng ${KHO[q.id].ten}`);thieu('canh',noi_.split('+')[0]);}else if(q.gan)thieu('canh',noi_.split('+')[0]),bao(`chưa có cảnh "${q.gan}", tạm dùng cảnh gần giống: ${KHO[q.id].ten}`);
    const cam45=noi_.match(/\[góc máy:\s*([^\]]+)\]/i);
@@ -311,7 +430,7 @@ function docKB(s,o={}){
  if(ke)ke=lay(ke);else if(toi)ke=Object.keys(vai).find(k=>/^(tôi|mình)$/i.test(k))||(Object.keys(vai)[0]||(vai['Tôi']='nam','Tôi'));kb.ke=ke;if(gKe===null)gKe=ke?giongCua(ke):o.kieu==='cotich'?'Thiền Tâm Đức':'Minh Đức';
  for(const c of kb.canh)for(const x of c.muc)if(x.i!==undefined){const L=kb.loi[x.i];L.giong=x.k==='ke'?(x.ai?giongCua(x.ai):gKe):giongCua(x.ai);}
  for(const c of kb.canh){const d=new Set(c.ds);for(const x of c.muc){for(const a of[x.k==='noi'?x.ai:null,x.k==='bang'?null:x.ten,...(x.nguoi||[]).map(p=>p.ten)])if(a)d.add(a);}if(!d.size&&ke)d.add(ke);if(!d.size&&Object.keys(vai).length)d.add(Object.keys(vai)[0]);c.ds=[...d];if(c.ds.length>4)kb.bao.push(`Cảnh "${KHO[c.id].ten}" có ${c.ds.length} người, nên tối đa 3`);}
- kb.canh=kb.canh.filter(c=>c.muc.length);if(kb.doan)kb.canh=kb.canh.reduce((R,c)=>{const q=R[R.length-1];if(q&&q.id===c.id&&q.b===c.b){q.muc.push(...c.muc);q.ds=[...new Set([...q.ds,...c.ds])];}else R.push(c);return R;},[]);if(seed23)Cast23.apply(kb,+seed23,desc23);const kiem={};for(const[a,v]of Object.entries(vai)){if(kiem[v])kb.bao.push(`${a} và ${kiem[v]} cùng một kiểu nhân vật nên trông giống hệt nhau`);kiem[v]=a;}
+ kb.canh=kb.canh.filter(c=>c.muc.length);if(kb.doan)kb.canh=kb.canh.reduce((R,c)=>{const q=R[R.length-1];if(q&&q.id===c.id&&q.b===c.b){q.muc.push(...c.muc);q.ds=[...new Set([...q.ds,...c.ds])];}else R.push(c);return R;},[]);if(seed23)Cast23.apply(kb,+seed23,desc23);Closet46.apply(kb,desc23);const kiem={};for(const[a,v]of Object.entries(vai)){if(kiem[v])kb.bao.push(`${a} và ${kiem[v]} cùng một kiểu nhân vật nên trông giống hệt nhau`);kiem[v]=a;}
  for(const c of kb.canh)if(c.dat)c.id=canhCoDo(c.id,c.dat);tachDauDay(kb);if(set44)Set44(kb,+set44[1]);if(!kb.ten)kb.ten=(kb.loi[0]?kb.loi[0].hien.split(/\s+/).slice(0,8).join(' '):'Phim');kb.bao=[...new Set(kb.bao)];return kb;}
 
 // Gọi điện: người ở đầu dây bên kia phải ở nơi của họ, không đứng chung phòng với người gọi.
@@ -935,7 +1054,7 @@ function khungDong(g,s,t,P){
 function veKB(t){const g=G0,tl=TL_;if(KN&&KN.N.g.isContextLost())throw Error('mất bộ vẽ 3D');g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.filter='none';const s=tl.shots.find(s=>t<s.t1)||tl.shots[tl.shots.length-1],c=tl.canh[s.ci],u=t-s.t0,Q_n=s.ben?c.hai:c,S=layCanh(c.sut15?sanSut15():Q_n.id,Q_n.b),D=KHO[Q_n.id];
  const coPhuDe=tl.phude.some(p=>p.t0<s.t1&&p.t1>s.t0);
  const P=Object.values(c.P).filter(p=>p.cho&&(!c.hai||p.ben===(s.ben||0))&&p.hien.some(([a,b])=>a<=t+.001&&b>t)),NOISE={};
- const dongNguoi=(L,o={})=>L.map(p=>{const q=dien_(p,t),d=dien(x=>dongTac15(nhipDien(s,L,p,x,q),p,x,s,L,q),t),v=VAI[p.vai]||VAI.nam;const cv_=q.vat&&q.vat(t),mk=(L=>{let r=0;for(const x of L){if(x[0]>t)break;r=x[1];}return r;});return{d,p,vai:p.vai,do:cv_&&cv_.id,non:mk(p.nonT)>0?1:mk(p.nonT)<0?0:undefined,balo:BALO.has(gocCanh(Q_n.id))&&/^(nam|ban_nam|nu)$/.test(p.vai),mat:()=>matCua(p,t,q.noi(t).mo,mk(p.kinhT))};});
+ const dongNguoi=(L,o={})=>L.map(p=>{const q=dien_(p,t),d=dien(x=>dongTac15(nhipDien(s,L,p,x,q),p,x,s,L,q),t),v=VAI[p.vai]||VAI.nam;const cv_=q.vat&&q.vat(t),mk=(L=>{let r=0;for(const x of L){if(x[0]>t)break;r=x[1];}return r;});return{d,p,vai:Closet46.dress(p.vai,Q_n.id),do:cv_&&cv_.id,non:mk(p.nonT)>0?1:mk(p.nonT)<0?0:undefined,balo:BALO.has(gocCanh(Q_n.id))&&/^(nam|ban_nam|nu)$/.test(p.vai),mat:()=>matCua(p,t,q.noi(t).mo,mk(p.kinhT))};});
  const phep=(cam,L)=>{for(const n of L){const k=n.d.J&&tuThe(dien_(n.p,t),t).phep;if(!k)continue;const h=raNgoai(n.d,n.d.J[8]),q=pj(cam,h);g.save();g.globalCompositeOperation='screen';for(let i=0;i<26;i++){const R=sr(i+((t*2.2+i/26)|0)*41),w=(t*2.2+i/26)%1,a=R()*6.28,r=w*(120+R()*190),X=q[0]+Math.cos(a)*r,Y=q[1]+Math.sin(a)*r+w*w*90,z=(1-w)*20+3,G=g.createRadialGradient(X,Y,0,X,Y,z*2);G.addColorStop(0,'rgba(255,250,200,.95)');G.addColorStop(.3,'rgba(255,220,110,.6)');G.addColorStop(1,'rgba(255,190,60,0)');g.fillStyle=G;g.fillRect(X-z*2,Y-z*2,z*4,z*4);}g.restore();}};
  const nenMo=(m=16)=>{const cam={x:0,y:1.35,z:-1,f:1330,hor:930,...(D.cam||{})};veCanh(S,g,cam,[],t,{mo:m,giu:'nen'+s.ci});};
  if(s.panel22)Explain22.panel(g,s,t);

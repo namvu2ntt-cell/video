@@ -53,5 +53,21 @@ const _AO={};function aoCua(id){const k=(VAI[id]||VAI.nam).aoK||'tron';if(_AO[k]
  if(k==='hoa'){const R=sr(6);for(let i=0;i<52;i++){const x=190+R()*650,y=140+R()*800;g.fillStyle='rgba(255,240,200,.8)';for(let j=0;j<5;j++){g.beginPath();g.arc(x+Math.cos(j*1.257)*14,y+Math.sin(j*1.257)*14,9,0,7);g.fill();}g.fillStyle='#c8362c';g.beginPath();g.arc(x,y,7,0,7);g.fill();}net(g,[[512,150],[516,500],[512,960]],8,M);}
  if(k==='cai_giua'){net(g,[[512,150],[516,500],[512,980]],9,M);for(const y of[260,400,540,680,820]){g.fillStyle='#3a2430';g.fillRect(476,y,74,13);g.beginPath();g.arc(550,y+6,13,0,7);g.fill();}}
  if(k==='co_trang'||k==='long_bao'){const B=k==='long_bao'?'#e8b84a':'rgba(255,246,220,.75)';for(const[p,w]of[[[[330,90],[470,330],[640,560]],70],[[[694,90],[600,260],[520,370]],70]]){net(g,p,w+16,'rgba(40,24,50,.85)');net(g,p,w,B);}g.fillStyle='rgba(40,24,50,.9)';g.fillRect(150,690,730,96);g.fillStyle=k==='long_bao'?'#c8362c':'#6a4a3a';g.fillRect(150,700,730,76);if(k==='long_bao'){g.fillStyle='#ffe08a';g.fillRect(462,690,100,96);g.lineWidth=12;g.strokeStyle='#e8b84a';g.beginPath();g.arc(560,500,96,0,7);g.stroke();for(let i=0;i<34;i++){const a=i*.21,r=16+i*1.9;g.fillStyle='#ffe08a';g.beginPath();g.arc(560+Math.cos(a)*r,500+Math.sin(a)*r,11-i*.2,0,7);g.fill();}}}
+ if(k.endsWith('46')){
+  const white='#fff7e8',ink='#222840';
+  g.fillStyle=white;g.strokeStyle=ink;g.lineWidth=12;g.textAlign='center';
+  if(k==='stripe46')for(const y of [340,420,740]){g.fillStyle=y===420?ink:white;g.fillRect(0,y,2048,58);}
+  if(k==='hood46'){
+   for(const s of [-1,1])net(g,[[512+s*64,110],[512+s*68,280],[512+s*74,430]],18,white);
+   net(g,[[290,858],[380,600],[644,600],[734,858]],13,M);
+  }
+  if(k==='varsity46'){
+   g.fillRect(497,100,30,910);
+   for(const y of [240,420,600,780]){g.fillStyle=ink;g.fillRect(504,y,16,16);}
+  }
+  const word={team46:'12',seven46:'7',varsity46:'L',badge46:'★'}[k];
+  if(word){g.font='bold '+(k==='varsity46'?160:310)+'px sans-serif';const x=k==='varsity46'?666:512;g.save();g.translate(2*x,0);g.scale(-1,1);g.strokeText(word,x,550);g.fillStyle=white;g.fillText(word,x,550);g.restore();}
+  if(k==='sleep46'){g.font='105px sans-serif';for(let j=0;j<5;j++)for(let x=60+j%2*110;x<2048;x+=240)g.fillText('★',x,200+j*180);}
+ }
  nep();g.restore();return _AO[k]=c;}
 const matVai=(id,e,o={})=>matNguoi(e,{...((VAI[id]||{}).mat||{}),...o});
