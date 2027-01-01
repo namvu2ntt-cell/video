@@ -140,6 +140,14 @@ KỂ: Tuấn bật máy lạnh 18 độ, mát quá! | Tuấn</pre>
 <button type=button id=plan41 class=rong>Xem trước các phiên bản</button>
 <p role=status id=note41></p><div id=cards41></div>
 <button type=button id=send41 class="rong chinh" disabled>Dựng các bản đã chọn</button>
+<div id="progress43" role="status" aria-live="polite" style="margin-top:8px;font-weight:700;white-space:pre-line"></div>
+<button type="button" id="refresh43" hidden>Xem trước lại</button>
+<dialog id="approve43" aria-labelledby="title43" style="max-width:min(420px,90vw);border:1px solid #dbcdb3;padding:20px;border-radius:16px;background:#fffaf0;color:#211b14">
+<strong id="title43">Xác nhận dựng phim</strong>
+<p id="details43" style="white-space:pre-line;max-height:48vh;overflow:auto"></p>
+<button type="button" id="yes43" class="chinh rong">Xác nhận dựng</button>
+<button type="button" id="no43" class="rong" style="margin-top:8px">Quay lại</button>
+</dialog>
 </details>
 <details id=amMany style="margin-top:18px;border-top:1px solid #ded4c3;padding-top:16px;overflow-wrap:anywhere">
 <summary style="cursor:pointer;font-weight:800">Tạo nhiều video một lần</summary>
@@ -603,6 +611,24 @@ async function applyImage(batch){
  // V4.2 uses the same script format on the server and in the local preview.
  const plan=$('plan41'),send=$('send41'),note=$('note41'),cards=$('cards41');
  const historyKey='anime42.sent';
+ const progress43=$('progress43'),dialog43=$('approve43'),refresh43=$('refresh43');
+ function status43(msg,redo=false){
+  progress43.textContent=msg;
+  refresh43.hidden=!redo;
+  if(msg)progress43.scrollIntoView({block:'nearest'});
+ }
+ refresh43.onclick=()=>{plan.scrollIntoView({block:'center'});plan.click()};
+ const original43=send.textContent;
+ const selection43=()=>variants.filter(r=>!r.sent&&r.use.checked);
+ const signature43=()=>JSON.stringify([snapshot(),selection43().map(r=>[r.sig,r.style,r.seed])]);
+ let pending43='';
+ $('no43').onclick=()=>dialog43.close();
+ $('yes43').onclick=()=>{
+  dialog43.close();
+  if(!pending43||pending43!==signature43())return status43('Lựa chọn đã đổi. Bấm Dựng các bản đã chọn để kiểm tra lại.');
+  pending43='';
+  submit43(true).catch(e=>status43('Chưa xác nhận được lệnh. '+e.message));
+ };
  let hints42=[],ai42="",variants=[],snapshot41='',working=false;
  const snapshot=()=>JSON.stringify([$('ai42').checked,job3(),che,style20(),$('nhac').value,$('giongke').value,$('num41').value,$('level41').value]);
  function past(){
@@ -721,6 +747,7 @@ async function applyImage(batch){
   sel.onchange=()=>{const style=sel.value;sel.value=r.style;build41(r,style)};
  }
  async function build41(one,style){
+  if(!working&&!busy)status43('');
   if(working||busy||dangve||dangtuve){note.textContent='Đợi thao tác hiện tại hoàn tất.';return}
   lock41(true);
   try{
@@ -757,28 +784,37 @@ async function applyImage(batch){
   finally{doclai();lock41(false)}
  }
  plan.onclick=()=>build41();
- send.onclick=async()=>{
-  if(working||busy||dangve||dangtuve)return;
-  const rows=variants.filter(r=>!r.sent&&r.use.checked);
-  if(!rows.length)return;
-  if(snapshot41!==snapshot()){note.textContent='Bài hoặc tùy chọn đã đổi. Bấm xem trước lại.';return}
-  if(rows.some(x=>past().has(x.sig))){note.textContent='Bản đã gửi từ tab khác. Xem trước lại.';return}
-  if(!confirm('Dựng '+rows.length+' video riêng? Mỗi bản dùng một lượt dựng.'+(rows.some(x=>x.warnings.length)?' Có cảnh hoặc vai cần kiểm tra.':'')))return;
+ send.onclick=()=>submit43(false).catch(e=>status43('Chưa gửi được. '+e.message));
+ async function submit43(confirmed){
+  if(working||busy||dangve||dangtuve)return status43(dangtuve?'Máy đang vẽ thêm hình. Chờ vẽ xong rồi bấm lại.':dangve?'Đang vẽ thử. Chờ vẽ xong rồi bấm lại.':'Đang xử lý loạt phim. Vui lòng đợi.');
+  const rows=selection43();
+  if(!rows.length)return status43('Tích chọn ít nhất một bản chưa gửi.');
+  if(snapshot41!==snapshot())return status43('Kịch bản hoặc tùy chọn đã đổi sau khi xem trước. Hãy xem trước lại để cập nhật các bản.',true);
+  if(rows.some(x=>past().has(x.sig)))return status43('Một phương án đã gửi. Kiểm tra Phim của bạn trước khi chọn bản khác.',true);
+  if(!confirmed){
+   pending43=signature43();
+   $('details43').textContent=rows.map(r=>r.title+' · '+r.card.querySelector('select').selectedOptions[0].textContent).join('\n')+'\n\nMỗi bản dùng một lượt dựng.'+(rows.some(x=>x.warnings.length)?' Có cảnh hoặc vai cần kiểm tra.':'');
+   $('yes43').textContent='Xác nhận dựng '+rows.length+' phim';
+   dialog43.showModal();return;
+  }
+  status43('Đang kết nối máy dựng…');
+  const update43=msg=>{note.textContent=msg;status43(msg)};
   const opt={che,nhac:$('nhac').value,giong_ke:$('giongke').value};
   busy=true;lock41(true);btn.disabled=review.disabled=shuffle.disabled=true;
   let done=0;
   try{
    for(const r of rows){
-    note.textContent='Đang gửi '+(done+1)+'/'+rows.length+' · Giữ trang mở.';
+    send.textContent='Đang gửi '+(done+1)+'/'+rows.length+'…';
+    update43(send.textContent+' Giữ trang mở đến khi gửi xong.');
     const d=await api('/api/am/tao',{...opt,style:r.style,script:r.script});
     if(!d.id)throw Error('Thiếu mã phim.');
     jobs.push({title:r.title,id:d.id});save();show();r.sent=true;r.card.dataset.sent='1';r.use.checked=false;r.card.append(' ✓ Đã gửi');
     nho(historyKey,JSON.stringify([...past(),r.sig].slice(-300)));done++;
     if(done<rows.length)await new Promise(res=>setTimeout(res,1500));
    }
-   note.textContent='Đã gửi '+done+' phim. Theo dõi ở Phim của bạn.';
-  }catch(e){note.textContent='Đã gửi '+done+'/'+rows.length+'. '+e.message+' Kiểm tra Phim của bạn trước khi gửi tiếp.'}
-  finally{busy=false;btn.disabled=!box.value;review.disabled=shuffle.disabled=false;lock41(false);poll()}
+   update43('Đã gửi '+done+' phim. Theo dõi ở Phim của bạn.');
+  }catch(e){update43('Đã gửi '+done+'/'+rows.length+'. '+e.message+' Kiểm tra Phim của bạn trước khi gửi tiếp.')}
+  finally{send.textContent=original43;busy=false;btn.disabled=!box.value;review.disabled=shuffle.disabled=false;lock41(false);poll()}
  };
  const key='amBatchJobs1',draft='amBatchDraft1';
  let jobs=[],busy=false,polling=false;
