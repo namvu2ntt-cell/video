@@ -62,7 +62,111 @@ function veSanPham(g,sp,u,view,f){
 function docThuongHieu(s){
  return s.replace(/\bHALFSUN\b/gi,'Háp sân');
 }
+// Generate actual scenery and collision boxes before staging. No per-frame randomness.
+const Set44=(()=>{
+ const room=[
+ ['góc học tập','giường, bàn làm việc','cửa sổ, lịch','quạt cây, kệ sách'],
+ ['kệ sách','kệ sách, giường, chậu cây','tranh, đồng hồ','đèn cây, tủ quần áo'],
+ ['góc giải trí','giường, tivi','áp phích, rèm cửa','loa, chậu cây'],
+ ['góc thay đồ','bàn gương, giường','rèm cửa, tranh','tủ quần áo, đèn cây'],
+ ['phòng tối giản','đèn cây, giường','cửa sổ, kệ treo tường','chậu cây']
+ ];
+ const bath=[
+ ['bồn tắm','bồn tắm, bồn rửa','gương, khăn treo','chậu cây'],
+ ['hai chậu rửa','bồn rửa, bồn rửa','gương, gương, đèn tường','tủ kính'],
+ ['góc giặt','máy giặt, bồn rửa, chậu cây','gương, tủ treo','giá treo quần áo'],
+ ['cửa sổ','chậu cây, bồn rửa, bồn tắm','gương, cửa sổ','chậu cây'],
+ ['kệ khăn','tủ kính, bồn rửa','gương, kệ treo tường, khăn treo','chậu cây']
+ ];
+ const school=[
+ ['bục giảng','bục giảng, chậu cây','','bàn dài, kệ sách'],
+ ['cuối lớp','kệ sách, bàn dài','bảng thông báo, bản đồ','quạt cây, bàn làm việc'],
+ ['dãy cửa sổ','bàn làm việc, bàn làm việc','','chậu cây, kệ sách'],
+ ['lớp đa phương tiện','loa, bàn dài, loa','tivi treo tường, áp phích','bàn dài, chậu cây'],
+ ['góc đọc sách','kệ sách, bàn làm việc, kệ sách','tranh, đồng hồ','bàn dài, quạt cây']
+ ];
+ const garden=[
+ ['ghế đá','cây, ghế đá, cây hoa','','bụi cây, cột đèn'],
+ ['gốc cây','ghế đá, cây, bụi cây','','cây hoa, ghế đá'],
+ ['sân lát gạch','tòa nhà, cây hoa, ghế đá','','cột đèn, chậu cây'],
+ ['vườn hoa','cây hoa, bụi cây, cây hoa','','ghế đá, cây'],
+ ['đài phun nước','cây, hồ nước, cây','','bụi cây, ghế đá']
+ ];
+ const themes={lop_hoc:school,phong_ngu:room,ky_tuc_xa:room,phong_tro:room,nha_ve_sinh:bath,san_phuong:garden};
+ const palettes=[['#b8dafa','#876ead','#bed3e8','xanh'],['#fce6b6','#ae6851','#ce975f','kem'],['#c6ebdb','#238e80','#7da9a5','bạc hà'],['#ffcdc7','#bc6172','#be9785','hồng'],['#d9caf9','#6366a8','#8986ac','tím']];
+ function make(id,n){
+  const rows=themes[id];if(!rows)return id;
+  const key=id+'_set44_'+n;if(KHO[key])return key;
+  const out=rows===garden,rev=n>=5;
+  const [name,back,wall,side]=rows[n%5], [tuong,accent,san,tone]=palettes[(n+(rev?2:0))%5];
+  const order=x=>(rev?x.split(', ').reverse().join(', '):x);
+  const L=['sau: '+order(back).replace('giường','giường '+accent),'bên: '+order(side)];
+  if(wall)L.push('tường: '+order(wall));
+  if(!out)L.push('trần: '+(rev?'đèn tròn':'đèn dài'));
+  const base=KHO[id],kind=out?(rev||n===2?'gạch':'cỏ'):rows===bath||rev?'gạch':'gỗ';
+  const D=taoCanh(key,{ten:(id==='phong_tro'?'Phòng trọ':base.ten)+' · '+name+' · '+(out?kind:tone),ngoai:out,buoi:base.buoi,tuong,san,kieu:kind,L},{goc:id});
+  const build=D.dung;
+  D.dung=function(mesh,b){
+   build.call(this,mesh,b);
+   if(rows===school&&n%5===0){
+    const g=this.ve_;
+    if(g){
+     g.save();g.fillStyle=rev?'#274368':'#235748';g.fillRect(0,1500,1500,500);
+     g.textAlign='center';g.textBaseline='middle';g.font='800 118px T';
+     g.fillStyle='#fff2bc';g.fillText('THPT Lốp Trưởng',750,1590,1390);
+     g.fillRect(200,1670,1100,6);g.restore();
+    }
+    mesh.hop(-1.85,1.19,4.79,1.85,2.5,4.84,'#a37648',3);
+    bien(mesh,-1.8,1.24,4.78,1.8,2.45,uv(0,1500,1500,500),0);
+   }
+   this.ve_=null;
+   if(out){
+    // School wing behind the courtyard, with a roof, windows and balcony rails.
+    const z=rev?11.5:9.2;
+    mesh.hop(-10,0,z,10,6,z+2,tuong);
+    for(let floor=0;floor<2;floor++){
+     const y=floor*3;
+     for(let x=-9;x<=9;x+=2){
+      mesh.hop(x-.72,y+.75,z-.06,x+.72,y+2.4,z,'#6aabbf');
+      mesh.hop(x-.035,y+.75,z-.12,x+.035,y+2.4,z,'#ffffff');
+      mesh.hop(x+.88,y,z-.86,x+1,y+3,z-.7,'#fff5e0');
+      if(floor)for(let j=0;j<6;j++)mesh.hop(x-1+j/3,y,z-.9,x-.97+j/3,y+.81,z-.86,accent);
+     }
+     mesh.hop(-10,y+2.84,z-1,10,y+3,z,accent);
+    }
+    mesh.hop(-10,3.8,z-.92,10,3.88,z-.82,accent);
+   }
+   if(rows===bath){
+    const gap=rev?.32:.48;
+    for(let y=gap;y<3;y+=gap)mesh.hop(-2.7,y,4.981,2.7,y+.009,4.984,accent);
+    for(let x=-2.7+gap;x<2.7;x+=gap)mesh.hop(x,0,4.981,x+.009,3,4.984,accent);
+   }
+   if(rows===school&&n%5===2){
+    for(const x of [-1.3,0,1.3]){
+     mesh.hop(x-.64,1.09,4.76,x+.64,2.6,4.81,'#edffff');
+     mesh.hop(x-.58,1.14,4.74,x+.58,2.54,4.76,'#9cdbfa',6);
+     mesh.hop(x-.58,1.94,4.71,x+.58,1.99,4.74,'#ffffff');
+    }
+    for(const x of [-2.04,1.56])mesh.vai(x,x+.48,.94,2.64,4.67,.03,3,accent);
+   }
+   if(rows===school){
+    for(const x of [-1.82,1.82]){
+     const z=rev?3.45:3.85;
+     ban(mesh,x,z,.86,.46,.6,'#dda05d');ghe(mesh,x,z-.42,{tua:-1,c:accent,m:0,h:.35,w:.38});
+    }
+   }
+  };
+  return key;
+ }
+ return (kb,index)=>{
+  if(!Number.isInteger(index)||index<0||index>9)return;
+  for(const c of kb.canh)if(!c.dat&&!c.hai&&themes[c.id])c.id=make(c.id,index);
+ };
+})();
+
 function docKB(s,o={}){
+ const set44=s.match(/^#SET44 ([0-9])[ \t]*\r?$/m);
+
  let hints3,cut42,look43;
  // A film owns its casting key. Shot retries and scene changes never reroll it.
  s=s.replace(/^#LOOK43 (\d{1,8})[ \t]*\r?$/m,(_,key)=>{look43=Number(key);return ''});
@@ -143,7 +247,7 @@ function docKB(s,o={}){
  for(const c of kb.canh)for(const x of c.muc)if(x.i!==undefined){const L=kb.loi[x.i];L.giong=x.k==='ke'?(x.ai?giongCua(x.ai):gKe):giongCua(x.ai);}
  for(const c of kb.canh){const d=new Set(c.ds);for(const x of c.muc){for(const a of[x.k==='noi'?x.ai:null,x.k==='bang'?null:x.ten,...(x.nguoi||[]).map(p=>p.ten)])if(a)d.add(a);}if(!d.size&&ke)d.add(ke);if(!d.size&&Object.keys(vai).length)d.add(Object.keys(vai)[0]);c.ds=[...d];if(c.ds.length>4)kb.bao.push(`Cảnh "${KHO[c.id].ten}" có ${c.ds.length} người, nên tối đa 3`);}
  kb.canh=kb.canh.filter(c=>c.muc.length);if(kb.doan)kb.canh=kb.canh.reduce((R,c)=>{const q=R[R.length-1];if(q&&q.id===c.id&&q.b===c.b){q.muc.push(...c.muc);q.ds=[...new Set([...q.ds,...c.ds])];}else R.push(c);return R;},[]);if(seed23)Cast23.apply(kb,+seed23,desc23);const kiem={};for(const[a,v]of Object.entries(vai)){if(kiem[v])kb.bao.push(`${a} và ${kiem[v]} cùng một kiểu nhân vật nên trông giống hệt nhau`);kiem[v]=a;}
- for(const c of kb.canh)if(c.dat)c.id=canhCoDo(c.id,c.dat);tachDauDay(kb);if(!kb.ten)kb.ten=(kb.loi[0]?kb.loi[0].hien.split(/\s+/).slice(0,8).join(' '):'Phim');kb.bao=[...new Set(kb.bao)];return kb;}
+ for(const c of kb.canh)if(c.dat)c.id=canhCoDo(c.id,c.dat);tachDauDay(kb);if(set44)Set44(kb,+set44[1]);if(!kb.ten)kb.ten=(kb.loi[0]?kb.loi[0].hien.split(/\s+/).slice(0,8).join(' '):'Phim');kb.bao=[...new Set(kb.bao)];return kb;}
 
 // Gọi điện: người ở đầu dây bên kia phải ở nơi của họ, không đứng chung phòng với người gọi.
 const NHA={me:'nha_que_trong',bo:'nha_que_trong',ba:'nha_que_trong',ong:'nha_que_trong',me_ngheo:'nha_que_trong',ba_chu:'nha_ba_chu',chu_quan:'quan_mi',co_giao:'van_phong',thay_giao:'van_phong',tu_van:'van_phong',bac_si:'van_phong',tong_tai:'van_phong'};

@@ -134,13 +134,15 @@ async function claudeWrite(env, system, user) {
 
 // ---------- danh sách video: chỉ hiện video làm trong 2 ngày gần đây, video cũ tự ẩn (không xoá). Thêm ?het=1 để xem hết. ----------
 // Dùng published_at (lúc dựng xong). created_at của GitHub là ngày của bản mã nguồn, không phải ngày làm video.
+// One-time web removal, scoped to verified duplicates. Future renders are independent.
+const removed44=new Set('mycmpfj27gxg mycmpaw9wrs8 mycmp5wh5na2 mycmp83mjw21 mycm9q5hcclx mycm9saw1hgz mycm9udx1cy1 mycm9z7knp61 mycm9wwb94en myclh6tfnxox myclhazuslp9 myclhd5cgx77 myclh4mc4ljw myclh8yjons4 myckwwjxpnuk myckwyr6b1s2 myck2tb226pi myck2vbpausf myck2r5y4ml6 mycjbg1eaagx mycjbkna96yo mycjbi8z2kri myce2p4mpvwd myce2taddqzy mycd32ucsgol mycd351umhfn my9jrrv0n05x my9fdf2fu7aj my9f5sa76d68 my8qdl0r0vbp my8pnrn27psg my8e7hxa4o18 my8cx2ws7e2x my86j6psm72f'.split(' '));
 const GIU_NGAY = 2;
 async function dsPhim(env, url, dau, mon) {
   const het = url.searchParams.get('het') === '1', han = Date.now() - GIU_NGAY * 864e5, items = []; let an = 0;
   for (let trang = 1; trang <= (het ? 5 : 1); trang++) {
     const rels = await ghJson(env, `/releases?per_page=100&page=${trang}`) || [];
     for (const r of rels) {
-      if (!r.tag_name.startsWith(dau)) continue;
+      if (!r.tag_name.startsWith(dau) || (dau==='am-' && removed44.has(r.tag_name.slice(3)))) continue;
       let info = {}; try { info = JSON.parse(r.body || '{}'); } catch (e) { /* bỏ qua */ }
       if (!info.ok) continue;
       const at = r.published_at || r.created_at;
@@ -472,6 +474,7 @@ export default {
         return json(info.ok ? { state: 'xong', info } : { state: 'loi', error: info.error || 'Máy chủ chưa vẽ được.' });
       }
       am = p.match(/^\/am\/x\/([a-z0-9]+)$/);
+      
       if (am) return videoProxy(req, env, am[1], 'bia', 'axt');
       // máy tự vẽ thứ còn thiếu: AI chỉ trả về danh sách khối hình (dữ liệu), trang web kiểm tra rồi mới dùng
       if (p === '/api/am/director3' && req.method === 'POST') {
@@ -500,8 +503,10 @@ export default {
         return err('Máy tự vẽ đang bận hoặc hết lượt miễn phí hôm nay (' + loi + ').', 503);
       }
       am = p.match(/^\/api\/am\/trangthai\/([a-z0-9]+)$/);
+      if(am && removed44.has(am[1]))return err('Phim đã được gỡ.',404);
       if (am) return json(await status(env, am[1], 'am', AM_WF));
       am = p.match(/^\/am\/v\/([a-z0-9]+)(?:\/(tai|bia))?$/);
+      if(am && removed44.has(am[1]))return err('Phim đã được gỡ.',404);
       if (am) return videoProxy(req, env, am[1], am[2] === 'tai' ? '1' : am[2] || '', 'am');
       if (p === '/api/am/ds') return json(await dsPhim(env, new URL(req.url), 'am-', i => ({ style: amStyle(i.style), che: i.che, bai: i.bai || '', doc_chua_ro: i.doc_chua_ro || [], cau_mat_tieng: i.cau_mat_tieng || [], chua_kiem_giong: !!i.chua_kiem_giong })));
       if (p === '/api/am/xoa' && req.method === 'POST') {
