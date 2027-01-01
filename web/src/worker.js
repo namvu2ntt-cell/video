@@ -263,7 +263,7 @@ async function status(env, id, loai = 'job', wf = WF) {
     let info = {};
     try { info = JSON.parse(rel.body || '{}'); } catch (e) { info = {}; }
     const mp4 = (rel.assets || []).find(a => a.name.endsWith('.mp4'));
-    if (info.ok && mp4) return { state: 'xong', info, name: mp4.name };
+    if (info.ok && mp4) return { state: 'xong', info, name: mp4.name, at: rel.published_at || null };
     return { state: 'loi', error: info.error || 'Máy dựng báo lỗi.' };
   }
   const runs = await ghJson(env, `/actions/workflows/${wf}/runs?per_page=20`);
