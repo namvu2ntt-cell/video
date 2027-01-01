@@ -63,7 +63,9 @@ function docThuongHieu(s){
  return s.replace(/\bHALFSUN\b/gi,'Háp sân');
 }
 function docKB(s,o={}){
- let hints3,cut42;
+ let hints3,cut42,look43;
+ // A film owns its casting key. Shot retries and scene changes never reroll it.
+ s=s.replace(/^#LOOK43 (\d{1,8})[ \t]*\r?$/m,(_,key)=>{look43=Number(key);return ''});
  s=s.replace(/^#CUT42 (\d{1,8}) ([012]) (\[.*\])\r?$/m,(_,seed,level,json)=>{
   const hints=JSON.parse(json);
   if(!Array.isArray(hints)||hints.some(h=>!Array.isArray(h)||typeof h[0]!=='string'||!Number.isInteger(h[1])))throw Error('Kế hoạch V4.2 không hợp lệ');
@@ -72,7 +74,7 @@ function docKB(s,o={}){
  s=s.replace(/^#V3 (\[[0-9a-z",\[\] ]*\])\r?$/gm,(_,raw)=>{try{const a=JSON.parse(raw);if(Array.isArray(a))hints3=a}catch{}return ''});
  const seed23=s.match(Cast23.tag)?.[1],desc23=new Map();
  if(seed23)s=s.replace(Cast23.tag,'');
- s=s.normalize('NFC').replace(/^([^:\n]{1,60}:)(.+)$/gm,(_,label,body)=>label+body.replace(/\*\*([^*]+)\*\*/g,'*$1*')).replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={cut42,hints3,style:o.style||'classic',thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
+ s=s.normalize('NFC').replace(/^([^:\n]{1,60}:)(.+)$/gm,(_,label,body)=>label+body.replace(/\*\*([^*]+)\*\*/g,'*$1*')).replace(/`{3}\w*|`|\*\*|__/g,'').replace(/[“”]/g,'"');const V_=docVe(s),kb={look43,cut42,hints3,style:o.style||'classic',thieu:[],tuVe:V_.ten,ten:'',kieu:null,khung:[],nhac:'tram_lang',nguon:'',canh:[],loi:[],bao:[],bai:'',vai:{},doan:0};
  s=V_.con;kb.bao.push(...V_.loi);const bd=s.search(/^\s*BÀI ĐĂNG\s*:/im);if(bd>=0){kb.bai=s.slice(bd).replace(/^\s*BÀI ĐĂNG\s*:\s*/i,'').trim();s=s.slice(0,bd);}
  const coCanh=/^\s*CẢNH\s*(\d+)?\s*[:.]/im.test(s);if(!coCanh)s=tuChia(s,kb);
  const vai=kb.vai,giong={};let c=null,cho=null,ke=null,gKe=o.giongKe||null,n=0;const bao=(x)=>kb.bao.push(`Dòng ${n+1}: ${x}`);
@@ -962,27 +964,39 @@ const Cast23=(()=>{
  const palette=['#137e81','#e17144','#8970bf','#3c719b','#bc4268','#55864e','#daa239','#794e43','#49a69b','#b45539','#5959aa','#db7392','#38739c','#b4874e','#67395f','#68893d'];
  const hair=['#261d29','#68402b','#393349','#803e32','#2b2732','#513336'];
  const roles=/^(nam|ban_nam2?|nu|ban_nu2?|me|bo|ba|ong|be_gai|be_trai|co_hang_xom|chu_hang_xom)$/;
+ const colors43=[['đen','#211d2a'],['nâu đồng','#9c4f31'],['xanh than','#2d4167'],['vàng mật ong','#d79a45'],['nâu hạt dẻ','#573237'],['tím khói','#685379'],['nâu đỏ','#88373e'],['xám khói','#69717e'],['nâu sẫm','#493028'],['đen xanh','#24494c']];
+ const cuts43={0:'xù',1:'búi sau',3:'dài',4:'búi cao',5:'chải lệch',7:'đầu đinh'};
  function apply(kb,seed,descriptions){
   kb.cast23=[];
   for(const [j,[name,old]] of Object.entries(kb.vai).entries()){
    const b=VAI[old];if(!b)continue;
-   const i=seed+7*j,base=vaiGoc(old),desc=descriptions.get(bo(name))||'';
+   const base=vaiGoc(old),desc=descriptions.get(bo(name))||'';
    const v={...b,tu:1,goc:base,goi:undefined,mat:{...b.mat}};
    // Preserve occupational uniforms, custom designs, age, voice and explicit clothing.
-   const editable=roles.test(base)&&!b.mu&&!b.non&&!b.tu&&!/tóc|áo|đồng phục|hoodie|sơ mi|váy|quần|kính|mũ|nón|trắng|vàng|bạc/i.test(desc);
+   const remix=kb.look43>0&&/^(nam|nu|ban_nam2?|ban_nu2?)$/.test(base)&&!b.mat?.gia&&!b.mu&&!b.non&&!b.rau&&!b.tap&&!b._troc;
+   const i=(remix?kb.look43:seed)+7*j;
+   const editable=remix||kb.look43===undefined&&roles.test(base)&&!b.mu&&!b.non&&!b.tu&&!/tóc|áo|đồng phục|hoodie|sơ mi|váy|quần|kính|mũ|nón|trắng|vàng|bạc/i.test(desc);
    if(editable){
     const color=palette[i%palette.length];
+    const uniform=remix&&/đồng phục|sơ mi|áo|quần|váy|hoodie|giày|dép/.test(desc);
+    if(!uniform){
     v.ao=doi2(color);v.co=doi2(nhat(color,.24));
     v.quan=doi2(['#2c3348','#61463c','#384b50','#413952','#37415e'][(i+j)%5]);
+    }
     if(!b.mat?.gia&&!/^(ba|ong|me|bo|chu_hang_xom|co_hang_xom)$/.test(base)){
      v.toc=(b.nu?[3,1,4]:[0,5,7])[i%3];v.toc_=doi2(hair[i%hair.length]);
-     v.aoK=['tron','so_mi','ca_vat','tron'][i%4];v.taydai=i%2;
-     v.mat.kinh=i%5===2?1:0;
+     if(remix){
+      v.toc_=doi2(colors43[i%colors43.length][1]);
+      v.bang=0;
+     }
+     if(!uniform){v.aoK=['tron','so_mi','ca_vat','tron'][i%4];v.taydai=i%2;}
+     if(!remix||!/kính/.test(desc))v.mat.kinh=(remix?i%3===1:i%5===2)?1:0;
     }
    }
    if(editable&&!/giày|dép/.test(desc))v.giay=doi2(palette[(i+3)%palette.length]);
    v.id='tu_23_'+maBam(JSON.stringify(v));VAI[v.id]=v;kb.vai[name]=v.id;
-   kb.cast23.push({name,color:v.ao?.[0],fixed:!editable,signature:JSON.stringify([v.nu,v.toc,v.toc_,v.aoK,v.ao,v.quan,v.mat,v.mu])});
+   const look=remix?'Tóc '+cuts43[v.toc]+' '+colors43[i%colors43.length][0]+(v.mat.kinh?' · đeo kính':''):'';
+   kb.cast23.push({name,look,shape:v.toc,hairColor:v.toc_?.[0],color:v.ao?.[0],fixed:!editable,signature:JSON.stringify([v.nu,v.toc,v.toc_,v.aoK,v.ao,v.quan,v.mat,v.mu])});
   }
   kb.seed23=seed;
  }
